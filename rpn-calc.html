@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HP-15C Calculator v5.4.9</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+        }
+        #root {
+            display: flex;
+            justify-content: center;
+        }
+        .calculator { 
+            position: relative; 
+            width: 330px; 
+            background: linear-gradient(145deg, #2c2416, #3d3221); 
+            border-radius: 12px; 
+            padding: 18px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5); 
+            font-family: 'Courier New', monospace; 
+        }
+        .display-container { 
+            background: #3a4a3a; 
+            padding: 14px; 
+            border-radius: 6px; 
+            margin-bottom: 15px; 
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.6); 
+            position: relative; 
+        }
+        .model-badge { 
+            position: absolute; 
+            top: 8px; 
+            left: 8px; 
+            background: linear-gradient(145deg, #2d3d2d, #1d2d2d); 
+            color: #d4af37; 
+            padding: 2px 8px; 
+            border-radius: 3px; 
+            font-size: 9px; 
+            font-weight: 700; 
+            letter-spacing: 1px; 
+            border: 1px solid #1d2d1d; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.5); 
+        }
+        .stack-display { 
+            font-size: 11px; 
+            color: #7fa87f; 
+            margin-bottom: 6px; 
+            font-family: 'Courier New', monospace; 
+        }
+        .stack-line { 
+            margin: 1px 0; 
+            display: flex; 
+            justify-content: space-between; 
+        }
+        .display { 
+            background: #2d3d2d; 
+            color: #b8e8b8; 
+            text-align: right; 
+            padding: 12px; 
+            font-size: 24px; 
+            border-radius: 4px; 
+            min-height: 36px; 
+            letter-spacing: 1px; 
+            font-family: 'Courier New', monospace; 
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.8); 
+        }
+        .indicators { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-top: 6px; 
+            font-size: 9px; 
+            color: #7fa87f; 
+        }
+        .angle-mode { color: #ffd700; font-weight: 700; }
+        .prgm-indicator { color: #ff6b6b; font-weight: 700; }
+        .waiting-indicator { color: #ffa94d; font-weight: 700; }
+        .running-indicator { color: #51cf66; font-weight: 700; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.3; } }
+        .settings-btn-float { 
+            position: absolute; 
+            background: rgba(58, 74, 58, 0.8); 
+            border: 1.5px solid #d4af37; 
+            color: #d4af37; 
+            font-size: 11px; 
+            width: 17px; 
+            height: 17px; 
+            border-radius: 50%; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            box-shadow: 0 3px 10px rgba(0,0,0,0.35); 
+            z-index: 100; 
+            opacity: 0.75; 
+            font-weight: 700; 
+        }
+        .settings-btn-float.top-right { top: 12px; right: 12px; }
+        .settings-btn-float.top-left { top: 12px; left: 12px; }
+        .settings-btn-float.bottom-right { bottom: 12px; right: 12px; }
+        .settings-btn-float.bottom-left { bottom: 12px; left: 12px; }
+        .settings-btn-float:hover { 
+            background: rgba(74, 90, 74, 0.95); 
+            transform: scale(1.25); 
+            box-shadow: 0 5px 14px rgba(212, 175, 55, 0.3); 
+            opacity: 1; 
+        }
+        .settings-btn-float:active { transform: scale(1.15); }
+        .macro-btn-float {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(58, 74, 58, 0.8);
+            border: 1.5px solid #6495ed;
+            color: #6495ed;
+            font-size: 9px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+            z-index: 100;
+            opacity: 0.75;
+            font-weight: 700;
+        }
+        .macro-btn-float:hover {
+            background: rgba(74, 90, 74, 0.95);
+            transform: scale(1.25);
+            box-shadow: 0 5px 14px rgba(100, 149, 237, 0.3);
+            opacity: 1;
+        }
+        .buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+        .alpha-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; }
+        .alpha-btn { 
+            background: linear-gradient(145deg, #4a3538, #3a252a); 
+            border: 1px solid #2a1520; 
+            border-radius: 6px; 
+            padding: 8px 6px; 
+            cursor: pointer; 
+            transition: all 0.1s; 
+            color: #e8c8d8; 
+            font-size: 11px; 
+            font-weight: 700; 
+            min-height: 38px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .alpha-btn:hover { background: linear-gradient(145deg, #5a4548, #4a353a); transform: translateY(-1px); }
+        .alpha-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+        .undo-redo-group { grid-row: span 2; display: flex; flex-direction: column; gap: 4px; }
+        .undo-btn-stack { 
+            flex: 1; 
+            background: linear-gradient(145deg, #d4b837, #c4a827) !important; 
+            color: #1a1510 !important; 
+            font-weight: 700; 
+            font-size: 9px; 
+            min-height: 0; 
+            height: 100%; 
+        }
+        .undo-btn-stack:hover { background: linear-gradient(145deg, #e4c847, #d4b837) !important; }
+        .undo-btn-stack:disabled { opacity: 0.4; cursor: not-allowed; }
+        .redo-btn-stack { 
+            flex: 1; 
+            background: linear-gradient(145deg, #3a9fd5, #2a8fc5) !important; 
+            color: #ffffff !important; 
+            font-weight: 700; 
+            font-size: 9px; 
+            min-height: 0; 
+            height: 100%; 
+        }
+        .redo-btn-stack:hover { background: linear-gradient(145deg, #4aafe5, #3a9fd5) !important; }
+        .redo-btn-stack:disabled { opacity: 0.4; cursor: not-allowed; }
+        .enter-btn-tall { grid-row: span 2; min-height: 96px !important; }
+        .f-btn { background: linear-gradient(145deg, #e8831f, #d4741a) !important; }
+        .f-btn:hover { background: linear-gradient(145deg, #f8932f, #e4842a) !important; }
+        .g-btn { background: linear-gradient(145deg, #3a9fd5, #2a8fc5) !important; }
+        .g-btn:hover { background: linear-gradient(145deg, #4aafe5, #3a9fd5) !important; }
+        .on-btn { background: linear-gradient(145deg, #6a6558, #5a5548) !important; }
+        .calc-btn { 
+            background: linear-gradient(145deg, #4a4538, #3a352a); 
+            border: 1px solid #2a2520; 
+            border-radius: 6px; 
+            padding: 10px 6px; 
+            cursor: pointer; 
+            transition: all 0.1s; 
+            color: #e8dcc8; 
+            font-size: 10px; 
+            font-weight: 600; 
+            min-height: 46px; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .calc-btn:hover { background: linear-gradient(145deg, #5a5548, #4a453a); transform: translateY(-1px); }
+        .calc-btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+        .calc-btn.primary { background: linear-gradient(145deg, #d4af37, #b8941f); color: #1a1510; font-weight: 700; }
+        .calc-btn.primary:hover { background: linear-gradient(145deg, #e4bf47, #c8a42f); }
+        .shift-label { font-size: 7px; position: absolute; top: 2px; font-weight: 500; }
+        .shift-label.yellow { color: #ffd700; left: 3px; }
+        .shift-label.blue { color: #6495ed; right: 3px; }
+        .main-label { margin-top: 6px; }
+        .calc-btn.shift-active { background: linear-gradient(145deg, #5a4538, #4a353a); border-color: #ffd700; }
+        .settings-modal { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            background: rgba(0, 0, 0, 0.8); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 1000; 
+            padding: 20px; 
+        }
+        .settings-content { 
+            background: linear-gradient(145deg, #2c2416, #3d3221); 
+            border-radius: 12px; 
+            padding: 20px; 
+            max-width: 500px; 
+            width: 100%; 
+            max-height: 80vh; 
+            overflow-y: auto; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5); 
+        }
+        .settings-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 15px; 
+            border-bottom: 2px solid #d4af37; 
+            padding-bottom: 10px; 
+        }
+        .settings-header h3 { margin: 0; color: #d4af37; font-size: 20px; font-weight: 700; }
+        .close-btn { 
+            background: transparent; 
+            border: none; 
+            color: #d4af37; 
+            font-size: 32px; 
+            cursor: pointer; 
+            padding: 0; 
+            width: 35px; 
+            height: 35px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            transition: all 0.2s; 
+            line-height: 1; 
+        }
+        .close-btn:hover { transform: scale(1.2); color: #e4bf47; }
+        .search-container { margin-bottom: 15px; }
+        .search-input { 
+            width: 100%; 
+            padding: 10px 12px; 
+            background: #2d3d2d; 
+            border: 1px solid #4a4538; 
+            border-radius: 6px; 
+            color: #e8dcc8; 
+            font-size: 13px; 
+            font-family: 'Courier New', monospace; 
+            outline: none; 
+            transition: all 0.2s; 
+        }
+        .search-input:focus { border-color: #d4af37; box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2); }
+        .search-input::placeholder { color: #7fa87f; opacity: 0.6; }
+        .search-results-count { color: #7fa87f; font-size: 11px; margin-top: 5px; font-style: italic; }
+        .help-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .help-tab { 
+            background: #3a4a3a; 
+            border: 1px solid #2d3d2d; 
+            color: #d4af37; 
+            padding: 8px 16px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-size: 12px; 
+            font-weight: 600; 
+        }
+        .help-tab:hover { background: #4a5a4a; transform: translateY(-1px); }
+        .help-tab.active { background: linear-gradient(145deg, #d4af37, #b8941f); color: #1a1510; border-color: #d4af37; }
+        .help-content { color: #e8dcc8; font-size: 13px; line-height: 1.6; }
+        .help-section { margin-bottom: 20px; }
+        .help-section h4 { 
+            color: #d4af37; 
+            font-size: 15px; 
+            margin: 0 0 10px 0; 
+            font-weight: 700; 
+            border-bottom: 1px solid #4a4538; 
+            padding-bottom: 5px; 
+        }
+        .help-section p { margin: 8px 0; }
+        .help-section ul { margin: 8px 0; padding-left: 20px; }
+        .help-section li { margin: 4px 0; }
+        .help-code { 
+            background: #2d3d2d; 
+            padding: 8px; 
+            border-radius: 4px; 
+            font-family: 'Courier New', monospace; 
+            font-size: 11px; 
+            margin: 8px 0; 
+            color: #b8e8b8; 
+        }
+        .no-results { color: #7fa87f; font-style: italic; text-align: center; padding: 20px; }
+        .haptic-control { display: flex; align-items: center; gap: 12px; margin: 15px 0; }
+        .haptic-slider { 
+            flex: 1; 
+            height: 6px; 
+            -webkit-appearance: none; 
+            appearance: none; 
+            background: #2d3d2d; 
+            outline: none; 
+            border-radius: 3px; 
+        }
+        .haptic-slider::-webkit-slider-thumb { 
+            -webkit-appearance: none; 
+            appearance: none; 
+            width: 18px; 
+            height: 18px; 
+            background: #d4af37; 
+            cursor: pointer; 
+            border-radius: 50%; 
+            border: 2px solid #3a4a3a; 
+        }
+        .haptic-slider::-moz-range-thumb { 
+            width: 18px; 
+            height: 18px; 
+            background: #d4af37; 
+            cursor: pointer; 
+            border-radius: 50%; 
+            border: 2px solid #3a4a3a; 
+        }
+        .haptic-value { 
+            min-width: 40px; 
+            text-align: center; 
+            font-weight: 700; 
+            color: #b8e8b8; 
+            font-size: 14px; 
+            background: #2d3d2d; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+        }
+        .position-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+        .position-btn { 
+            background: #3a4a3a; 
+            border: 1px solid #2d3d2d; 
+            color: #d4af37; 
+            padding: 8px; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-size: 11px; 
+            text-align: center; 
+        }
+        .position-btn:hover { background: #4a5a4a; transform: translateY(-1px); }
+        .position-btn.active { 
+            background: linear-gradient(145deg, #d4af37, #b8941f); 
+            color: #1a1510; 
+            border-color: #d4af37; 
+            font-weight: 700; 
+        }
+        .macro-section { margin: 20px 0; }
+        .macro-buttons { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+        .macro-btn {
+            background: linear-gradient(145deg, #4a4538, #3a352a);
+            border: 1px solid #2a2520;
+            border-radius: 6px;
+            padding: 10px 6px;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #e8dcc8;
+            font-size: 10px;
+            font-weight: 600;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .macro-btn:hover { 
+            background: linear-gradient(145deg, #4a5548, #3a4538); 
+            transform: translateY(-1px); 
+        }
+        .macro-btn.primary {
+            background: linear-gradient(145deg, #6495ed, #5485dd);
+            color: #fff;
+            border-color: #5485dd;
+        }
+        .macro-btn.primary:hover {
+            background: linear-gradient(145deg, #7495fd, #6495ed);
+        }
+        .macro-btn.danger {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            color: #fff;
+            border-color: #c0392b;
+        }
+        .macro-btn.danger:hover {
+            background: linear-gradient(145deg, #f75c4c, #e74c3c);
+        }
+        .example-macro {
+            background: #2d3d2d;
+            border: 1px solid #4a4538;
+            border-radius: 6px;
+            padding: 10px;
+            margin: 8px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .example-macro:hover {
+            background: #3d4d3d;
+            border-color: #d4af37;
+            transform: translateX(4px);
+        }
+        .example-macro-title {
+            color: #d4af37;
+            font-weight: 700;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .example-macro-desc {
+            color: #7fa87f;
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+        .example-macro-code {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            color: #b8e8b8;
+            background: #1d2d1d;
+            padding: 6px;
+            border-radius: 3px;
+            margin-top: 6px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        .file-input-label {
+            background: linear-gradient(145deg, #4a4538, #3a352a);
+            border: 1px solid #2a2520;
+            border-radius: 6px;
+            padding: 10px 6px;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #e8dcc8;
+            font-size: 10px;
+            font-weight: 600;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .file-input-label:hover { background: linear-gradient(145deg, #5a5548, #4a4538); transform: translateY(-1px); }
+        .file-input-hidden {
+            display: none;
+        }
+        .status-message {
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+        .status-success {
+            background: #2d4d2d;
+            color: #51cf66;
+            border: 1px solid #51cf66;
+        }
+        .status-error {
+            background: #4d2d2d;
+            color: #ff6b6b;
+            border: 1px solid #ff6b6b;
+        }
+        .textarea-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 10px;
+            background: #2d3d2d;
+            border: 1px solid #4a4538;
+            border-radius: 6px;
+            color: #e8dcc8;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            resize: vertical;
+            outline: none;
+        }
+        .textarea-input:focus {
+            border-color: #d4af37;
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+    
+        .macro-progress{ margin-top:8px; font-size:12px; opacity:0.9; }
+
+        .status-pre{ margin:0; white-space:pre-wrap; word-break:break-word; }
+        .status-info{ border-color: rgba(255,255,255,0.25); opacity:0.95; }
+</style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useMemo, useRef } = React;
+
+
+        // ================= VERSIONING =================
+        const UI_VERSION = "5.4.9";
+        const ENGINE_VERSION = "core@5.4.3";
+        const EXPORT_VERSION = "hp15c-export@1";
+        const MACRO_VERSION = "hp15c-macro@1";
+        const VERIFY_VERSION = "hp15c-verify@1";
+        const BUILD_ID = "release2-safe-overlay";
+        // ==============================================
+
+
+        // ============================================================================
+        // CORE ARCHITECTURE v5.4.3 - ENHANCED MACRO HELP
+        // ============================================================================
+
+        const VALID_REGISTERS = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E'];
+        const MAX_RETURN_DEPTH = 64;
+        const MAX_INSTRUCTIONS_PER_RUN = 100000;
+        const VALID_NUMBER_PATTERN = /^-?\d*\.?\d*(?:e[+-]?\d+)?$/i;
+
+        const formatStackValue = (num) => {
+          if (num === undefined || num === null) return '0';
+          if (isNaN(num)) return 'Error';
+          if (!isFinite(num)) return num > 0 ? 'Infinity' : '-Infinity';
+          
+          if (Math.abs(num) < 1e10 && Math.abs(num) > 1e-3) {
+            return parseFloat(num.toPrecision(10)).toString();
+          }
+          return num.toExponential(9);
+        };
+
+        class StackManager {
+          constructor(initialStack = [0, 0, 0, 0, 0, 0, 0]) {
+            this.stack = [...initialStack];
+          }
+
+          get x() { return this.stack[0]; }
+          get y() { return this.stack[1]; }
+          get z() { return this.stack[2]; }
+          get t() { return this.stack[3]; }
+
+          clone() {
+            return new StackManager([...this.stack]);
+          }
+
+          toArray() {
+            return [...this.stack];
+          }
+
+          push(value) {
+            const newStack = new StackManager();
+            newStack.stack = [value, ...this.stack.slice(0, 6)];
+            return newStack;
+          }
+
+          pop() {
+            const newStack = new StackManager();
+            newStack.stack = [...this.stack.slice(1), 0];
+            return newStack;
+          }
+
+          setX(value) {
+            const newStack = this.clone();
+            newStack.stack[0] = value;
+            return newStack;
+          }
+
+          dyadic(fn) {
+            const result = fn(this.y, this.x);
+            const newStack = new StackManager();
+            newStack.stack = [result, ...this.stack.slice(2), 0];
+            return newStack;
+          }
+
+          monadic(fn) {
+            const result = fn(this.x);
+            return this.setX(result);
+          }
+
+          enter() {
+            const newStack = new StackManager();
+            newStack.stack = [this.x, this.x, ...this.stack.slice(1, 6)];
+            return newStack;
+          }
+
+          swap() {
+            const newStack = this.clone();
+            [newStack.stack[0], newStack.stack[1]] = [newStack.stack[1], newStack.stack[0]];
+            return newStack;
+          }
+
+          rollDown() {
+            const newStack = new StackManager();
+            newStack.stack = [...this.stack.slice(1), this.stack[0]];
+            return newStack;
+          }
+
+          rollUp() {
+            const newStack = new StackManager();
+            newStack.stack = [this.stack[6], ...this.stack.slice(0, 6)];
+            return newStack;
+          }
+
+          clearX() {
+            return this.setX(0);
+          }
+        }
+
+        class MemoryManager {
+          constructor(initialMemory = {}) {
+            this.memory = { ...initialMemory };
+          }
+
+          clone() {
+            return new MemoryManager({ ...this.memory });
+          }
+
+          store(register, value) {
+            if (!VALID_REGISTERS.includes(register)) {
+              return this;
+            }
+            const newMem = this.clone();
+            newMem.memory[register] = value;
+            return newMem;
+          }
+
+          recall(register) {
+            if (!VALID_REGISTERS.includes(register)) {
+              return 0;
+            }
+            return register in this.memory ? this.memory[register] : 0;
+          }
+
+          clear() {
+            return new MemoryManager();
+          }
+
+          toObject() {
+            return { ...this.memory };
+          }
+        }
+
+        class ProgramManager {
+          constructor(initialProgram = []) {
+            this.program = [...initialProgram];
+            this.labels = this.buildLabels();
+          }
+
+          clone() {
+            return new ProgramManager([...this.program]);
+          }
+
+          buildLabels() {
+            const labels = {};
+            this.program.forEach((instr, index) => {
+              if (instr.op === 'LBL') {
+                labels[instr.arg] = index;
+              }
+            });
+            return labels;
+          }
+
+          addInstruction(op, arg = null) {
+            const newProg = this.clone();
+            newProg.program.push({ op, arg });
+            newProg.labels = newProg.buildLabels();
+            return newProg;
+          }
+
+          clear() {
+            return new ProgramManager();
+          }
+
+          getInstruction(pc) {
+            return this.program[pc] || null;
+          }
+
+          length() {
+            return this.program.length;
+          }
+
+          getLabelAddress(label) {
+            return this.labels[label] ?? null;
+          }
+
+          toArray() {
+            return [...this.program];
+          }
+        }
+
+        class AngleMode {
+          static DEG = 'DEG';
+          static RAD = 'RAD';
+          static GRD = 'GRD';
+
+          static toRadians(angle, mode) {
+            switch (mode) {
+              case AngleMode.RAD: return angle;
+              case AngleMode.DEG: return angle * Math.PI / 180;
+              case AngleMode.GRD: return angle * Math.PI / 200;
+              default: return angle;
+            }
+          }
+
+          static fromRadians(rad, mode) {
+            switch (mode) {
+              case AngleMode.RAD: return rad;
+              case AngleMode.DEG: return rad * 180 / Math.PI;
+              case AngleMode.GRD: return rad * 200 / Math.PI;
+              default: return rad;
+            }
+          }
+        }
+
+        class OperationRegistry {
+          constructor() {
+
+// Gaussian Q/QINV helpers (WebView-safe: no new globals, no recursion)
+const _SQRT2 = 1.4142135623730951;
+const _SQRT2PI = 2.5066282746310002; // sqrt(2*pi)
+
+const _erfcApprox = (x) => {
+  // Numerical Recipes approximation to erfc(x)
+  const z = Math.abs(x);
+  const t = 1.0 / (1.0 + 0.5 * z);
+  const tau =
+    t * Math.exp(
+      -z * z - 1.26551223 +
+        t * (1.00002368 +
+        t * (0.37409196 +
+        t * (0.09678418 +
+        t * (-0.18628806 +
+        t * (0.27886807 +
+        t * (-1.13520398 +
+        t * (1.48851587 +
+        t * (-0.82215223 +
+        t * (0.17087277)))))))))
+    );
+  return x >= 0 ? tau : 2.0 - tau;
+};
+
+const _normCdf = (x) => 0.5 * _erfcApprox(-x / _SQRT2);
+const _normPdf = (x) => Math.exp(-0.5 * x * x) / _SQRT2PI;
+
+const _invNormCdf = (p) => {
+  // Acklam inverse normal CDF approximation + 2 Newton refinements.
+  if (!(p > 0 && p < 1) || !isFinite(p)) return NaN;
+
+  const a1 = -3.969683028665376e+01;
+  const a2 =  2.209460984245205e+02;
+  const a3 = -2.759285104469687e+02;
+  const a4 =  1.383577518672690e+02;
+  const a5 = -3.066479806614716e+01;
+  const a6 =  2.506628277459239e+00;
+
+  const b1 = -5.447609879822406e+01;
+  const b2 =  1.615858368580409e+02;
+  const b3 = -1.556989798598866e+02;
+  const b4 =  6.680131188771972e+01;
+  const b5 = -1.328068155288572e+01;
+
+  const c1 = -7.784894002430293e-03;
+  const c2 = -3.223964580411365e-01;
+  const c3 = -2.400758277161838e+00;
+  const c4 = -2.549732539343734e+00;
+  const c5 =  4.374664141464968e+00;
+  const c6 =  2.938163982698783e+00;
+
+  const d1 =  7.784695709041462e-03;
+  const d2 =  3.224671290700398e-01;
+  const d3 =  2.445134137142996e+00;
+  const d4 =  3.754408661907416e+00;
+
+  const plow = 0.02425;
+  const phigh = 1.0 - plow;
+  let q, r, x;
+
+  if (p < plow) {
+    q = Math.sqrt(-2.0 * Math.log(p));
+    x =
+      (((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+      ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+    x = -x;
+  } else if (p > phigh) {
+    q = Math.sqrt(-2.0 * Math.log(1.0 - p));
+    x =
+      (((((c1 * q + c2) * q + c3) * q + c4) * q + c5) * q + c6) /
+      ((((d1 * q + d2) * q + d3) * q + d4) * q + 1.0);
+  } else {
+    q = p - 0.5;
+    r = q * q;
+    x =
+      (((((a1 * r + a2) * r + a3) * r + a4) * r + a5) * r + a6) * q /
+      (((((b1 * r + b2) * r + b3) * r + b4) * r + b5) * r + 1.0);
+  }
+
+  for (let i = 0; i < 2; i++) {
+    const cdf = _normCdf(x);
+    const pdf = _normPdf(x);
+    if (!isFinite(cdf) || !isFinite(pdf) || pdf === 0) break;
+    x = x - (cdf - p) / pdf;
+  }
+  return x;
+};
+
+const _gaussianQ = (x) => 0.5 * _erfcApprox(x / _SQRT2);
+const _gaussianQinv = (p) => {
+  if (!(p > 0 && p < 1) || !isFinite(p)) return NaN;
+  // Qinv(p) = Φinv(1-p)
+  return _invNormCdf(1.0 - p);
+};
+
+
+            this.operations = new Map();
+            this.registerCoreOperations();
+          }
+
+          register(opName, handler) {
+            this.operations.set(opName, handler);
+          }
+
+          execute(opName, context) {
+            const handler = this.operations.get(opName);
+            if (!handler) {
+              throw new Error(`Unknown operation: ${opName}`);
+            }
+            return handler(context);
+          }
+
+          has(opName) {
+            return this.operations.has(opName);
+          }
+
+          registerCoreOperations() {
+            this.register('+', (ctx) => ({
+              stack: ctx.stack.dyadic((y, x) => y + x),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('-', (ctx) => ({
+              stack: ctx.stack.dyadic((y, x) => y - x),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('*', (ctx) => ({
+              stack: ctx.stack.dyadic((y, x) => y * x),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('/', (ctx) => {
+              if (ctx.stack.x === 0) {
+                return { stack: ctx.stack.setX(NaN), lastX: ctx.stack.x, error: 'Divide by 0' };
+              }
+              return {
+                stack: ctx.stack.dyadic((y, x) => y / x),
+                lastX: ctx.stack.x
+              };
+            });
+
+            this.register('y^x', (ctx) => ({
+              stack: ctx.stack.dyadic((y, x) => Math.pow(y, x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('sqrt', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.sqrt(x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('x²', (ctx) => ({
+              stack: ctx.stack.monadic(x => x * x),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('1/x', (ctx) => {
+              if (ctx.stack.x === 0) {
+                return { stack: ctx.stack.setX(NaN), lastX: ctx.stack.x, error: 'Divide by 0' };
+              }
+              return {
+                stack: ctx.stack.monadic(x => 1 / x),
+                lastX: ctx.stack.x
+              };
+            });
+
+            this.register('chs', (ctx) => ({
+              stack: ctx.stack.monadic(x => -x),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('abs', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.abs(x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('exp', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.exp(x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('ln', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.log(x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('10^x', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.pow(10, x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('log', (ctx) => ({
+              stack: ctx.stack.monadic(x => Math.log10(x)),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('sin', (ctx) => ({
+              stack: ctx.stack.monadic(x => 
+                Math.sin(AngleMode.toRadians(x, ctx.angleMode))
+              ),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('cos', (ctx) => ({
+              stack: ctx.stack.monadic(x => 
+                Math.cos(AngleMode.toRadians(x, ctx.angleMode))
+              ),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('tan', (ctx) => ({
+              stack: ctx.stack.monadic(x => 
+                Math.tan(AngleMode.toRadians(x, ctx.angleMode))
+              ),
+              lastX: ctx.stack.x
+            }));
+
+            this.register('asin', (ctx) => {
+              if (Math.abs(ctx.stack.x) > 1) {
+                return {
+                  stack: ctx.stack.setX(NaN),
+                  lastX: ctx.stack.x,
+                  error: 'Domain Error'
+                };
+              }
+              return {
+                stack: ctx.stack.monadic(x => 
+                  AngleMode.fromRadians(Math.asin(x), ctx.angleMode)
+                ),
+                lastX: ctx.stack.x
+              };
+            });
+
+            this.register('acos', (ctx) => {
+              if (Math.abs(ctx.stack.x) > 1) {
+                return {
+                  stack: ctx.stack.setX(NaN),
+                  lastX: ctx.stack.x,
+                  error: 'Domain Error'
+                };
+              }
+              return {
+                stack: ctx.stack.monadic(x => 
+                  AngleMode.fromRadians(Math.acos(x), ctx.angleMode)
+                ),
+                lastX: ctx.stack.x
+              };
+            });
+
+            this.register('atan', (ctx) => ({
+              stack: ctx.stack.monadic(x => 
+                AngleMode.fromRadians(Math.atan(x), ctx.angleMode)
+              ),
+              lastX: ctx.stack.x
+            }));
+
+            
+
+// Gaussian Q and QINV
+this.register('Q', (ctx) => ({
+  stack: ctx.stack.monadic((x) => _gaussianQ(x))
+}));
+
+this.register('QINV', (ctx) => ({
+  stack: ctx.stack.monadic((x) => {
+    const p = x;
+    if (!(p > 0 && p < 1) || !isFinite(p)) return NaN;
+    return _gaussianQinv(p);
+  })
+}));
+
+this.register('ENTER', (ctx) => ({
+              stack: ctx.stack.enter()
+            }));
+
+            this.register('x↔y', (ctx) => ({
+              stack: ctx.stack.swap()
+            }));
+
+            this.register('R↓', (ctx) => ({
+              stack: ctx.stack.rollDown()
+            }));
+
+            this.register('R↑', (ctx) => ({
+              stack: ctx.stack.rollUp()
+            }));
+
+            this.register('clx', (ctx) => ({
+              stack: ctx.stack.clearX()
+            }));
+
+            this.register('lstx', (ctx) => ({
+              stack: ctx.stack.push(ctx.lastX)
+            }));
+
+            this.register('pi', (ctx) => ({
+              stack: ctx.stack.push(Math.PI)
+            }));
+
+            this.register('STO', (ctx) => ({
+              memory: ctx.memory.store(ctx.arg, ctx.stack.x)
+            }));
+
+            this.register('RCL', (ctx) => ({
+              stack: ctx.stack.push(ctx.memory.recall(ctx.arg))
+            }));
+
+            this.register('LBL', (ctx) => ({}));
+            
+            this.register('GTO', (ctx) => {
+              const addr = ctx.program.getLabelAddress(ctx.arg);
+              if (addr === null) {
+                return { error: 'Label Not Found', halt: true };
+              }
+              return { jump: addr };
+            });
+
+            this.register('GSB', (ctx) => {
+              const addr = ctx.program.getLabelAddress(ctx.arg);
+              if (addr === null) {
+                return { error: 'Label Not Found', halt: true };
+              }
+              if (ctx.returnStack.length >= MAX_RETURN_DEPTH) {
+                return { error: 'Stack Overflow', halt: true };
+              }
+              return {
+                jump: addr,
+                pushReturn: ctx.pc + 1
+              };
+            });
+
+            this.register('RTN', (ctx) => ({
+              popReturn: true
+            }));
+
+            this.register('R/S', (ctx) => ({
+              halt: true,
+              pc: ctx.pc + 1
+            }));
+
+            this.register('x=0', (ctx) => ({
+              skip: (isNaN(ctx.stack.x) || ctx.stack.x !== 0) ? 1 : 2
+            }));
+
+            this.register('x≠0', (ctx) => ({
+              skip: (isNaN(ctx.stack.x) || ctx.stack.x === 0) ? 1 : 2
+            }));
+
+            this.register('x≤y', (ctx) => ({
+              skip: (isNaN(ctx.stack.x) || isNaN(ctx.stack.y) || ctx.stack.x > ctx.stack.y) ? 1 : 2
+            }));
+          }
+        }
+
+        class CalculatorEngine {
+          constructor() {
+            this.stack = new StackManager();
+            this.memory = new MemoryManager();
+            this.program = new ProgramManager();
+            this.lastX = 0;
+            this.angleMode = AngleMode.DEG;
+            this.operations = new OperationRegistry();
+            
+            this.pc = 0;
+            this.returnStack = [];
+            this.running = false;
+            this.instructionCount = 0;
+            
+            this.entering = false;
+            this.entryBuffer = '0';
+            this.errorMessage = null;
+            
+            this.programMode = false;
+            this.shifted = false;
+            this.gShifted = false;
+            this.waitingForArg = false;
+            this.pendingOp = null;
+          }
+
+          clone() {
+            const engine = new CalculatorEngine();
+            engine.stack = this.stack.clone();
+            engine.memory = this.memory.clone();
+            engine.program = this.program.clone();
+            engine.lastX = this.lastX;
+            engine.angleMode = this.angleMode;
+            engine.pc = this.pc;
+            engine.returnStack = [...this.returnStack];
+            engine.running = this.running;
+            engine.instructionCount = this.instructionCount;
+            engine.entering = this.entering;
+            engine.entryBuffer = this.entryBuffer;
+            engine.errorMessage = this.errorMessage;
+            engine.programMode = this.programMode;
+            engine.shifted = this.shifted;
+            engine.gShifted = this.gShifted;
+            engine.waitingForArg = this.waitingForArg;
+            engine.pendingOp = this.pendingOp;
+            return engine;
+          }
+
+          exportState() {
+            const enc = (v) => {
+              if (typeof v !== 'number') return v;
+              if (Number.isFinite(v)) return v;
+              if (Number.isNaN(v)) return { __hp15c_nonfinite: 'NaN' };
+              return { __hp15c_nonfinite: (v > 0 ? 'Infinity' : '-Infinity') };
+            };
+
+            return {
+              exportVersion: EXPORT_VERSION,
+              seVersions: {
+                uiVersion: UI_VERSION,
+                engineVersion: ENGINE_VERSION,
+                macroVersion: MACRO_VERSION,
+                verificationVersion: VERIFY_VERSION,
+                buildId: BUILD_ID,
+                generatedUtc: new Date().toISOString()
+              },
+              stack: this.stack.toArray().map(enc),
+              memory: this.memory.toObject(),
+              program: this.program.toArray(),
+              lastX: enc(this.lastX),
+              angleMode: this.angleMode,
+              pc: this.pc
+            };
+          }
+
+          static importState(stateData) {
+            try {
+              const engine = new CalculatorEngine();
+
+              const dec = (v) => {
+                if (typeof v === 'number') return v;
+                if (v && typeof v === 'object' && v.__hp15c_nonfinite) {
+                  switch (v.__hp15c_nonfinite) {
+                    case 'NaN': return NaN;
+                    case 'Infinity': return Infinity;
+                    case '-Infinity': return -Infinity;
+                    default: return NaN;
+                  }
+                }
+                return NaN;
+              };
+
+              // Program first (pc depends on program length)
+              if (stateData.program && Array.isArray(stateData.program)) {
+                engine.program = new ProgramManager(stateData.program);
+              }
+
+              // Stack must be exactly 7 entries; decode & pad
+              if (stateData.stack && Array.isArray(stateData.stack)) {
+                const s = stateData.stack.slice(0, 7).map(dec);
+                while (s.length < 7) s.push(0);
+                engine.stack = new StackManager(s);
+              }
+
+              if (stateData.memory && typeof stateData.memory === 'object') {
+                engine.memory = new MemoryManager(stateData.memory);
+              }
+
+              if (stateData.lastX !== undefined) {
+                engine.lastX = dec(stateData.lastX);
+              }
+
+              if (typeof stateData.angleMode === 'string' && Object.values(AngleMode).includes(stateData.angleMode)) {
+                engine.angleMode = stateData.angleMode;
+              }
+
+              if (typeof stateData.pc === 'number') {
+                const maxPc = engine.program.length();
+                engine.pc = Math.max(0, Math.min(maxPc, Math.floor(stateData.pc)));
+              }
+
+              return engine;
+            } catch (error) {
+              console.error('Import error:', error);
+              throw new Error('Invalid state data');
+            }
+          }
+
+          startEntry(digit) {
+            const engine = this.clone();
+            engine.entering = true;
+            engine.entryBuffer = digit;
+            engine.shifted = false;
+            engine.gShifted = false;
+            return engine;
+          }
+
+          startEntryText(text) {
+            const engine = this.clone();
+            engine.entering = true;
+            engine.entryBuffer = text;
+            engine.shifted = false;
+            engine.gShifted = false;
+            return engine;
+          }
+
+          appendDigit(digit) {
+            const engine = this.clone();
+            if (engine.entryBuffer === '0' && !engine.entryBuffer.includes('.')) {
+              engine.entryBuffer = digit;
+            } else {
+              engine.entryBuffer += digit;
+            }
+            return engine;
+          }
+
+          appendDecimal() {
+            const engine = this.clone();
+            if (!engine.entryBuffer.includes('.')) {
+              engine.entryBuffer += '.';
+            }
+            return engine;
+          }
+
+          appendExponent() {
+            const engine = this.clone();
+            if (!engine.entryBuffer.includes('e')) {
+              engine.entryBuffer += 'e';
+            }
+            return engine;
+          }
+
+          appendExponentSign(sign) {
+            const engine = this.clone();
+            const match = engine.entryBuffer.match(/^(.*)e([+-]?)(.*)$/);
+            if (match) {
+              const [, base, , exp] = match;
+              const expDigits = exp.replace(/[^0-9]/g, '');
+              engine.entryBuffer = base + 'e' + sign + expDigits;
+            }
+            return engine;
+          }
+
+          toggleExponentSign() {
+            const engine = this.clone();
+            const match = engine.entryBuffer.match(/^(.*)e([+-]?)(.*)$/);
+            if (match) {
+              const [, base, sign, exp] = match;
+              const newSign = sign === '-' ? '' : '-';
+              engine.entryBuffer = base + 'e' + newSign + exp;
+            }
+            return engine;
+          }
+
+          commitEntry() {
+            const engine = this.clone();
+            
+            if (/e[+-]?$/.test(engine.entryBuffer)) {
+              engine.stack = engine.stack.setX(NaN);
+              engine.entering = false;
+              engine.errorMessage = 'Error';
+              return engine;
+            }
+
+            if (!VALID_NUMBER_PATTERN.test(engine.entryBuffer)) {
+              engine.stack = engine.stack.setX(NaN);
+              engine.entering = false;
+              engine.errorMessage = 'Invalid Number';
+              return engine;
+            }
+
+            const num = parseFloat(engine.entryBuffer);
+            if (!isNaN(num) && isFinite(num)) {
+              engine.stack = engine.stack.setX(num);
+            } else {
+              engine.stack = engine.stack.setX(NaN);
+              engine.errorMessage = 'Error';
+            }
+            engine.entering = false;
+            return engine;
+          }
+
+          executeOperation(opName, arg = null) {
+            let engine = this.clone();
+
+            engine.errorMessage = null;
+
+            
+            // Angle mode ops
+            if (opName === 'DEG' || opName === 'RAD' || opName === 'GRD' || opName === 'GRAD' || opName === 'GRA') {
+              engine.angleMode = (opName === 'RAD') ? 'RAD' : ((opName === 'DEG') ? 'DEG' : 'GRD');
+              engine.shifted = false;
+              engine.gShifted = false;
+              return engine;
+            }
+
+            // Program mode toggle
+            if (opName === 'PRGM') {
+              engine.programMode = !engine.programMode;
+              engine.running = false;
+              engine.shifted = false;
+              engine.gShifted = false;
+              return engine;
+            }
+// Macro/literal support: push a numeric literal onto X
+            if (opName === 'NUMBER') {
+              const raw = (arg ?? '').toString().trim();
+              if (!raw || /e[+-]?$/.test(raw) || !VALID_NUMBER_PATTERN.test(raw)) {
+                engine.stack = engine.stack.setX(NaN);
+                engine.errorMessage = 'Invalid Number';
+                engine.entering = false;
+                engine.entryBuffer = '0';
+                // Increment PC if running/programMode
+                if (engine.running || engine.programMode) {
+                  engine.pc += 1;
+                }
+                return engine;
+              }
+              const num = parseFloat(raw);
+              engine.lastX = engine.stack.x;
+              // When running a program, NUMBER should lift the stack like normal number entry
+              if (engine.running) {
+                engine.stack = engine.stack.push(num);
+              } else {
+                engine.stack = engine.stack.setX(num);
+              }
+              engine.entering = false;
+              engine.entryBuffer = '0';
+              engine.shifted = false;
+              engine.gShifted = false;
+              // Increment PC if running/programMode
+              if (engine.running || engine.programMode) {
+                engine.pc += 1;
+              }
+              return engine;
+            }
+
+            if (opName === 'ENTER' && engine.entering) {
+              if (/e[+-]?$/.test(engine.entryBuffer)) {
+                engine.stack = engine.stack.setX(NaN);
+                engine.errorMessage = 'Error';
+                engine.entering = false;
+              } else if (!VALID_NUMBER_PATTERN.test(engine.entryBuffer)) {
+                engine.stack = engine.stack.setX(NaN);
+                engine.errorMessage = 'Invalid Number';
+                engine.entering = false;
+              } else {
+                const num = parseFloat(engine.entryBuffer);
+                if (!isNaN(num) && isFinite(num)) {
+                  engine.stack = engine.stack.setX(num);
+                  engine.stack = engine.stack.enter();
+                } else {
+                  engine.stack = engine.stack.setX(NaN);
+                  engine.errorMessage = 'Error';
+                }
+                engine.entering = false;
+              }
+              engine.shifted = false;
+              engine.gShifted = false;
+              return engine;
+            }
+
+            if (engine.entering) {
+              engine = engine.commitEntry();
+            }
+
+            const context = {
+              stack: engine.stack,
+              memory: engine.memory,
+              program: engine.program,
+              lastX: engine.lastX,
+              angleMode: engine.angleMode,
+              pc: engine.pc,
+              arg: arg,
+              returnStack: engine.returnStack
+            };
+
+            try {
+              const result = engine.operations.execute(opName, context);
+
+              if (result.stack !== undefined) engine.stack = result.stack;
+              if (result.memory !== undefined) engine.memory = result.memory;
+              if (result.lastX !== undefined) engine.lastX = result.lastX;
+              if (result.error !== undefined) engine.errorMessage = result.error;
+              // Normalize domain errors for unary functions that yield NaN
+              if ((engine.errorMessage == null || engine.errorMessage === '') &&
+                  (opName === 'sqrt' || opName === 'log' || opName === 'ln' || opName === 'asin' || opName === 'acos') &&
+                  Number.isNaN(engine.stack.x)) {
+                engine.errorMessage = 'Domain error';
+              }
+if (engine.running || engine.programMode) {
+                if (result.jump !== undefined && result.jump !== null) {
+                  engine.pc = result.jump;
+                } else if (result.jump === null) {
+                  engine.running = false;
+                }
+                
+                if (result.pushReturn !== undefined) {
+                  engine.returnStack = [...engine.returnStack, result.pushReturn];
+                }
+                if (result.popReturn) {
+                  if (engine.returnStack.length > 0) {
+                    engine.pc = engine.returnStack[engine.returnStack.length - 1];
+                    engine.returnStack = engine.returnStack.slice(0, -1);
+                  } else {
+                    engine.running = false;
+                  }
+                }
+                if (result.halt) {
+                  engine.running = false;
+                  if (result.pc !== undefined) engine.pc = result.pc;
+                }
+                if (result.skip !== undefined) {
+                  engine.pc += result.skip;
+                } else if (result.jump === undefined && !result.popReturn) {
+                  engine.pc += 1;
+                }
+              }
+            } catch (error) {
+              console.error('Operation error:', error);
+              engine.errorMessage = 'Exec Error';
+              engine.running = false;
+            }
+
+            engine.shifted = false;
+            engine.gShifted = false;
+
+            return engine;
+          }
+
+          step() {
+            const engine = this.clone();
+            
+            if (engine.pc >= engine.program.length()) {
+              engine.running = false;
+              return engine;
+            }
+
+            if (engine.instructionCount >= MAX_INSTRUCTIONS_PER_RUN) {
+              engine.running = false;
+              engine.errorMessage = 'Timeout';
+              return engine;
+            }
+
+            engine.instructionCount++;
+
+            const instr = engine.program.getInstruction(engine.pc);
+            if (!instr) {
+              engine.running = false;
+              return engine;
+            }
+
+            try {
+              return engine.executeOperation(instr.op, instr.arg);
+            } catch (error) {
+              console.error('Step error:', error);
+              const errorEngine = engine.clone();
+              errorEngine.running = false;
+              errorEngine.errorMessage = 'Exec Error';
+              return errorEngine;
+            }
+          }
+
+          addProgramInstruction(op, arg = null) {
+            const engine = this.clone();
+            engine.program = engine.program.addInstruction(op, arg);
+            engine.pc = engine.program.length();
+            return engine;
+          }
+
+          clearProgram() {
+            const engine = this.clone();
+            engine.program = new ProgramManager();
+            engine.pc = 0;
+            engine.returnStack = [];
+            engine.shifted = false;
+            engine.gShifted = false;
+            return engine;
+          }
+
+          startRun() {
+            const engine = this.clone();
+            if (engine.pc >= engine.program.length()) {
+              engine.pc = 0;
+            }
+            engine.running = true;
+            engine.instructionCount = 0;
+            return engine;
+          }
+
+          stopRun() {
+            const engine = this.clone();
+            engine.running = false;
+            return engine;
+          }
+
+          setAngleMode(mode) {
+            const engine = this.clone();
+            engine.angleMode = mode;
+            engine.shifted = false;
+            engine.gShifted = false;
+            return engine;
+          }
+
+          clearAll() {
+            const engine = this.clone();
+            engine.stack = new StackManager();
+            engine.memory = new MemoryManager();
+            engine.entering = false;
+            engine.entryBuffer = '0';
+            engine.errorMessage = null;
+            engine.shifted = false;
+            engine.gShifted = false;
+            return engine;
+          }
+
+          getDisplay() {
+            if (this.waitingForArg) {
+              return this.pendingOp + ' _';
+            }
+            
+            if (this.programMode) {
+              return String(this.pc + 1).padStart(3, '0');
+            }
+            
+            if (this.entering) {
+              return this.entryBuffer;
+            }
+            
+            if (this.errorMessage) {
+              return this.errorMessage;
+            }
+            
+            return formatStackValue(this.stack.x);
+          }
+        }
+
+        // ============================================================================
+        // EXAMPLE MACROS / PROGRAMS
+        // ============================================================================
+
+        
+          const VERIFICATION_TESTS = []; // load verification suites from file
+function _isNumberClose(a, b, eps = 1e-10) {
+            // Support portable NaN token in imported JSON suites.
+            if ((b === "NaN" || b === "nan") && Number.isNaN(a)) return true;
+            if ((a === "NaN" || a === "nan") && Number.isNaN(b)) return true;
+            if (Number.isNaN(a) && Number.isNaN(b)) return true;
+            if (!Number.isFinite(a) || !Number.isFinite(b)) return a === b;
+            return Math.abs(a - b) <= eps * Math.max(1, Math.abs(a), Math.abs(b));
+          }
+
+          function runVerificationSuite() {
+            const lines = [];
+            let pass = 0;
+            let fail = 0;
+
+            const diffParts = [];
+            const addDiff = (k, exp, act) => diffParts.push(`${k}: expected=${String(exp)} actual=${String(act)}`);
+
+            function checkExpect(eng, expect) {
+              diffParts.length = 0;
+              if (!expect) return { ok: true, diff: "" };
+
+              // Error expectation
+              if ("error" in expect) {
+                const actErr = eng.errorMessage || null;
+                if (actErr !== expect.error) addDiff("error", expect.error, actErr);
+              } else if (eng.errorMessage) {
+                addDiff("error", "(none)", eng.errorMessage);
+              }
+
+              // Angle / mode expectations
+              if ("angleMode" in expect && eng.angleMode !== expect.angleMode) addDiff("angleMode", expect.angleMode, eng.angleMode);
+              if ("programMode" in expect && !!eng.programMode !== !!expect.programMode) addDiff("programMode", !!expect.programMode, !!eng.programMode);
+
+              // Stack expectations (x,y,z,t or full stack array)
+              if ("stack" in expect && Array.isArray(expect.stack)) {
+                const st = eng.stack;
+                const act = [st.x, st.y, st.z, st.t];
+                for (let i = 0; i < Math.min(4, expect.stack.length); i++) {
+                  if (!_isNumberClose(act[i], expect.stack[i])) addDiff(`stack[${i}]`, expect.stack[i], act[i]);
+                }
+              } else {
+                if ("x" in expect && !_isNumberClose(eng.stack.x, expect.x)) addDiff("x", expect.x, eng.stack.x);
+                if ("y" in expect && !_isNumberClose(eng.stack.y, expect.y)) addDiff("y", expect.y, eng.stack.y);
+                if ("z" in expect && !_isNumberClose(eng.stack.z, expect.z)) addDiff("z", expect.z, eng.stack.z);
+                if ("t" in expect && !_isNumberClose(eng.stack.t, expect.t)) addDiff("t", expect.t, eng.stack.t);
+              }
+
+              // LASTX
+              if ("lastX" in expect && !_isNumberClose(eng.lastX, expect.lastX)) addDiff("lastX", expect.lastX, eng.lastX);
+
+              // Simple register expectations: { regs: { "0": 42, "A": 1.23 } }
+              if (expect.regs && typeof expect.regs === "object") {
+                for (const [r, v] of Object.entries(expect.regs)) {
+                  const act = (eng.memory && Object.prototype.hasOwnProperty.call(eng.memory, r)) ? eng.memory[r] : 0;
+                  if (!_isNumberClose(act, v)) addDiff(`R${r}`, v, act);
+                }
+              }
+
+              return { ok: diffParts.length === 0, diff: diffParts.join(" | ") };
+            }
+
+            for (const test of VERIFICATION_TESTS) {
+              let eng = new CalculatorEngine();
+              let threw = null;
+
+              try {
+                for (const instr of test.code) {
+                  eng = eng.executeOperation(instr.op, instr.arg);
+                }
+              } catch (e) {
+                threw = (e && e.message) ? e.message : String(e);
+              }
+
+              const { ok, diff } = checkExpect(eng, test.expect || null);
+              const finalOk = ok && !threw;
+
+              if (finalOk) {
+                pass++;
+                lines.push(`✅ ${test.name}`);
+              } else {
+                fail++;
+                const details = [
+                  threw ? `threw=${threw}` : null,
+                  diff || null,
+                  `X=${String(eng.stack.x)}`,
+                  `Y=${String(eng.stack.y)}`,
+                  `Z=${String(eng.stack.z)}`,
+                  `T=${String(eng.stack.t)}`,
+                  `LASTX=${String(eng.lastX)}`,
+                  `angle=${String(eng.angleMode)}`,
+                  `err=${String(eng.errorMessage || "")}`
+                ].filter(Boolean).join(" | ");
+                lines.push(`❌ ${test.name}\n    ${details}`);
+              }
+            }
+
+            lines.unshift(`Verification: ${pass} passed, ${fail} failed`);
+            const out = {
+              pass,
+              fail,
+              report: lines.join('\n'),
+              exportVersion: EXPORT_VERSION,
+              seVersions: {
+                uiVersion: UI_VERSION,
+                engineVersion: ENGINE_VERSION,
+                macroVersion: MACRO_VERSION,
+                verificationVersion: VERIFY_VERSION,
+                buildId: BUILD_ID,
+                generatedUtc: new Date().toISOString()
+              }
+            };
+            try { window.HP15C_VERIFY = { run: runVerificationSuite, tests: VERIFICATION_TESTS, last: out }; } catch(_){}
+            return out;
+          }
+
+          // Run an imported suite: schema hp15c-verify-suite@1
+          function runUserVerifySuite(suiteObj) {
+            const lines = [];
+            let pass = 0;
+            let fail = 0;
+
+            const tests = Array.isArray(suiteObj?.tests) ? suiteObj.tests : [];
+            if (!tests.length) {
+              return { pass: 0, fail: 1, report: "❌ Suite has no tests.", lines: ["❌ Suite has no tests."], suiteTitle: suiteObj?.title || "(untitled)", exportVersion: EXPORT_VERSION, seVersions: { uiVersion: UI_VERSION, engineVersion: ENGINE_VERSION, macroVersion: MACRO_VERSION, verificationVersion: VERIFY_VERSION, buildId: BUILD_ID, generatedUtc: new Date().toISOString() } };
+            }
+
+            for (const test of tests) {
+              let eng = new CalculatorEngine();
+              let threw = null;
+
+              try {
+                const code = Array.isArray(test?.code) ? test.code : [];
+                for (const instr of code) {
+                  // Support both {op,arg} and older macro-style {t,op,arg}
+                  if (!instr) continue;
+                  if (instr.op) {
+                    eng = eng.executeOperation(instr.op, instr.arg);
+                  } else if (instr.t === "op") {
+                    eng = eng.executeOperation(instr.op, instr.arg);
+                  } else if (instr.t === "digit") {
+                    // Digits in suite are allowed as convenience.
+                    eng = eng.appendDigit(String(instr.d ?? ""));
+                  }
+                }
+              } catch (e) {
+                threw = (e && e.message) ? e.message : String(e);
+              }
+
+              const { ok, diff } = (function(){
+                // Reuse the same checker as built-in suite by calling its internal logic:
+                // runVerificationSuite's checkExpect is not in scope here, so we replicate minimal checks.
+                const diffParts = [];
+                const addDiff = (k, exp, act) => diffParts.push(`${k}: expected=${String(exp)} actual=${String(act)}`);
+
+                const expect = test?.expect || null;
+                if (!expect) return { ok: !threw, diff: "" };
+
+                if ("error" in expect) {
+                  const actErr = eng.errorMessage || null;
+                  if (actErr !== expect.error) addDiff("error", expect.error, actErr);
+                } else if (eng.errorMessage) {
+                  addDiff("error", "(none)", eng.errorMessage);
+                }
+
+                if ("angleMode" in expect && eng.angleMode !== expect.angleMode) addDiff("angleMode", expect.angleMode, eng.angleMode);
+                if ("programMode" in expect && !!eng.programMode !== !!expect.programMode) addDiff("programMode", !!expect.programMode, !!eng.programMode);
+
+                if ("stack" in expect && Array.isArray(expect.stack)) {
+                  const st = eng.stack;
+                  const act = [st.x, st.y, st.z, st.t];
+                  for (let i = 0; i < Math.min(4, expect.stack.length); i++) {
+                    if (!_isNumberClose(act[i], expect.stack[i])) addDiff(`stack[${i}]`, expect.stack[i], act[i]);
+                  }
+                } else {
+                  if ("x" in expect && !_isNumberClose(eng.stack.x, expect.x)) addDiff("x", expect.x, eng.stack.x);
+                  if ("y" in expect && !_isNumberClose(eng.stack.y, expect.y)) addDiff("y", expect.y, eng.stack.y);
+                  if ("z" in expect && !_isNumberClose(eng.stack.z, expect.z)) addDiff("z", expect.z, eng.stack.z);
+                  if ("t" in expect && !_isNumberClose(eng.stack.t, expect.t)) addDiff("t", expect.t, eng.stack.t);
+                }
+
+                if ("lastX" in expect && !_isNumberClose(eng.lastX, expect.lastX)) addDiff("lastX", expect.lastX, eng.lastX);
+
+                if ("regs" in expect && expect.regs && typeof expect.regs === "object") {
+                  const r = eng.registers || {};
+                  for (const k of Object.keys(expect.regs)) {
+                    const expv = expect.regs[k];
+                    const actv = (k in r) ? r[k] : undefined;
+                    if (!_isNumberClose(actv, expv)) addDiff(`reg[${k}]`, expv, actv);
+                  }
+                }
+
+                return { ok: diffParts.length === 0 && !threw, diff: diffParts.join("; ") };
+              })();
+
+              if (ok) {
+                pass++;
+                lines.push(`✅ ${test?.name || "(unnamed test)"}`);
+              } else {
+                fail++;
+                const details = [
+                  threw ? `threw=${threw}` : null,
+                  diff || null,
+                  `X=${String(eng.stack.x)}`,
+                  `Y=${String(eng.stack.y)}`,
+                  `Z=${String(eng.stack.z)}`,
+                  `T=${String(eng.stack.t)}`,
+                  `LASTX=${String(eng.lastX)}`,
+                  `angle=${String(eng.angleMode)}`,
+                  `err=${String(eng.errorMessage || "")}`
+                ].filter(Boolean).join(" | ");
+                lines.push(`❌ ${test?.name || "(unnamed test)"}\n    ${details}`);
+              }
+            }
+
+            return { pass, fail, report: lines.join("\n"), lines, suiteTitle: suiteObj?.title || "(untitled)", exportVersion: EXPORT_VERSION, seVersions: { uiVersion: UI_VERSION, engineVersion: ENGINE_VERSION, macroVersion: MACRO_VERSION, verificationVersion: VERIFY_VERSION, buildId: BUILD_ID, generatedUtc: new Date().toISOString() } };
+          }
+
+
+const EXAMPLE_MACROS = [
+          {
+            name: 'Factorial',
+            description: 'Calculates factorial of X (integer). Usage: n, R/S',
+            code: [
+              { op: 'LBL', arg: 'A' },
+              { op: 'ENTER' },
+              { op: '1/x' },
+              { op: 'x=0' },
+              { op: 'GTO', arg: '0' },
+              { op: 'R↓' },
+              { op: 'NUMBER', arg: '1' },
+              { op: 'LBL', arg: '1' },
+              { op: 'x↔y' },
+              { op: '*' },
+              { op: 'R↓' },
+              { op: 'NUMBER', arg: '1' },
+              { op: '-' },
+              { op: 'x≠0' },
+              { op: 'GTO', arg: '1' },
+              { op: 'LBL', arg: '0' },
+              { op: 'R/S' }
+            ],
+            initialStack: [5, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            name: 'Quadratic Solver',
+            description: 'Solves ax²+bx+c=0. Enter c, b, a (stack), R/S for roots',
+            code: [
+              { op: 'LBL', arg: 'B' },
+              { op: 'STO', arg: '0' },
+              { op: 'x↔y' },
+              { op: 'STO', arg: '1' },
+              { op: 'x↔y' },
+              { op: 'STO', arg: '2' },
+              { op: 'RCL', arg: '1' },
+              { op: 'x²' },
+              { op: 'NUMBER', arg: '4' },
+              { op: 'RCL', arg: '0' },
+              { op: '*' },
+              { op: 'RCL', arg: '2' },
+              { op: '*' },
+              { op: '-' },
+              { op: 'sqrt' },
+              { op: 'RCL', arg: '1' },
+              { op: 'chs' },
+              { op: 'x↔y' },
+              { op: '+' },
+              { op: 'NUMBER', arg: '2' },
+              { op: 'RCL', arg: '0' },
+              { op: '*' },
+              { op: '/' },
+              { op: 'R/S' }
+            ],
+            initialStack: [1, -5, 6, 0, 0, 0, 0]
+          },
+          {
+            name: 'Pi Approximation',
+            description: 'Leibniz formula: π/4 ≈ 1-1/3+1/5-1/7... Enter iterations',
+            code: [
+              { op: 'LBL', arg: 'C' },
+              { op: 'STO', arg: '0' },
+              { op: 'NUMBER', arg: '0' },
+              { op: 'STO', arg: '1' },
+              { op: 'NUMBER', arg: '1' },
+              { op: 'STO', arg: '2' },
+              { op: 'LBL', arg: '1' },
+              { op: 'NUMBER', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: '/' },
+              { op: 'RCL', arg: '1' },
+              { op: '+' },
+              { op: 'STO', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: 'NUMBER', arg: '2' },
+              { op: '+' },
+              { op: 'STO', arg: '2' },
+              { op: 'NUMBER', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: '/' },
+              { op: 'RCL', arg: '1' },
+              { op: 'x↔y' },
+              { op: '-' },
+              { op: 'STO', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: 'NUMBER', arg: '2' },
+              { op: '+' },
+              { op: 'STO', arg: '2' },
+              { op: 'RCL', arg: '0' },
+              { op: 'NUMBER', arg: '1' },
+              { op: '-' },
+              { op: 'STO', arg: '0' },
+              { op: 'x≠0' },
+              { op: 'GTO', arg: '1' },
+              { op: 'RCL', arg: '1' },
+              { op: 'NUMBER', arg: '4' },
+              { op: '*' },
+              { op: 'R/S' }
+            ],
+            initialStack: [100, 0, 0, 0, 0, 0, 0]
+          },
+          {
+            name: 'Fibonacci',
+            description: 'Calculates nth Fibonacci number. Enter n, R/S',
+            code: [
+              { op: 'LBL', arg: 'D' },
+              { op: 'STO', arg: '0' },
+              { op: 'NUMBER', arg: '0' },
+              { op: 'STO', arg: '1' },
+              { op: 'NUMBER', arg: '1' },
+              { op: 'STO', arg: '2' },
+              { op: 'LBL', arg: '1' },
+              { op: 'RCL', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: '+' },
+              { op: 'STO', arg: '3' },
+              { op: 'RCL', arg: '2' },
+              { op: 'STO', arg: '1' },
+              { op: 'RCL', arg: '3' },
+              { op: 'STO', arg: '2' },
+              { op: 'RCL', arg: '0' },
+              { op: 'NUMBER', arg: '1' },
+              { op: '-' },
+              { op: 'STO', arg: '0' },
+              { op: 'x≠0' },
+              { op: 'GTO', arg: '1' },
+              { op: 'RCL', arg: '2' },
+              { op: 'R/S' }
+            ],
+            initialStack: [10, 0, 0, 0, 0, 0, 0]
+          }
+        ];
+
+        // ============================================================================
+        // EXPOSE FOR TESTING
+        // ============================================================================
+        window.CalculatorEngine = CalculatorEngine;
+
+        // ============================================================================
+        // REACT UI COMPONENT
+        // ============================================================================
+
+        const HP15CCalculator = () => {
+          const [engine, setEngine] = useState(new CalculatorEngine());
+          const [history, setHistory] = useState([new CalculatorEngine()]);
+          const [historyIndex, setHistoryIndex] = useState(0);
+          const MAX_HISTORY = 300;
+
+          const [hapticIntensity, setHapticIntensity] = useState(2);
+          const [showSettings, setShowSettings] = useState(false);
+          const [showMacros, setShowMacros] = useState(false);
+          const [helpTab, setHelpTab] = useState('basic');
+          const [helpButtonPosition, setHelpButtonPosition] = useState('top-right');
+          const [searchQuery, setSearchQuery] = useState('');
+          const [statusMessage, setStatusMessage] = useState(null);
+          const [verifyRunning, setVerifyRunning] = useState(false);
+          const [verifyCounts, setVerifyCounts] = useState({ pass: 0, fail: 0 });
+          const [lastVerification, setLastVerification] = useState(null);
+          const [loadedVerifySuite, setLoadedVerifySuite] = useState(null);
+
+          const runIntervalRef = useRef(null);
+          const fileInputRef = useRef(null);
+          const statusClearTimerRef = useRef(null);
+          const verifyFileInputRef = useRef(null);
+
+          const saveJsonToFile = useCallback((obj, prefix) => {
+            try {
+              if (!obj) return;
+              const json = JSON.stringify(obj, null, 2);
+              const blob = new Blob([json], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${prefix}-${new Date().toISOString()}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              setStatusMessage({ type: 'success', text: 'Saved to file.' });
+              
+            } catch (e) {
+              setStatusMessage({ type: 'error', text: 'Save failed: ' + (e?.message || String(e)) });
+              scheduleStatusClear(5000);
+            }
+          }, []);
+
+const scheduleStatusClear = useCallback((ms) => {
+  try {
+    if (statusClearTimerRef.current) {
+      clearTimeout(statusClearTimerRef.current);
+      statusClearTimerRef.current = null;
+    }
+    statusClearTimerRef.current = setTimeout(() => {
+      setStatusMessage(null);
+    }, ms);
+  } catch (_) {}
+}, []);
+
+
+const buildFailureOnlyReport = useCallback((res) => {
+  const lines = Array.isArray(res?.lines)
+    ? res.lines
+    : (typeof res?.report === 'string' ? res.report.split('\n') : []);
+  const failures = lines.filter(l => typeof l === 'string' && l.trim().startsWith('❌'));
+  const summary = 'Pass: ' + (res?.pass ?? 0) + '  Fail: ' + (res?.fail ?? 0) +
+    (res?.suiteTitle ? ('\nSuite: ' + res.suiteTitle) : '');
+  if (failures.length === 0) return summary + '\n✅ All tests passed.';
+  return summary + '\n\nFailures:\n' + failures.join('\n');
+}, []);
+
+
+          const importVerifySuiteFromFile = useCallback((event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              try {
+                const raw = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+                const obj = JSON.parse(raw);
+                const schema = String(obj?.schema || (Array.isArray(obj?.tests) ? 'hp15c-verify-suite@1' : ''));
+                if (!schema.startsWith('hp15c-verify-suite@')) {
+                  throw new Error('Not a verification suite (expected schema hp15c-verify-suite@...).');
+                }
+                setLoadedVerifySuite(obj);
+                setStatusMessage({ type: 'success', text: `Suite loaded: ${obj?.title || '(untitled)'}` });
+                scheduleStatusClear(2500);
+              } catch (err) {
+                setLoadedVerifySuite(null);
+                setStatusMessage({ type: 'error', text: 'Suite load failed: ' + (err?.message || String(err)) });
+                scheduleStatusClear(5000);
+              }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+          }, []);
+
+
+          const haptic = useCallback((duration = 10) => {
+            if ('vibrate' in navigator) {
+              navigator.vibrate(duration * hapticIntensity);
+            }
+          }, [hapticIntensity]);
+
+          const saveState = useCallback((newEngine) => {
+            setHistoryIndex(prevIndex => {
+              // Keep at most MAX_HISTORY states total (including the new one)
+              const keep = Math.max(1, MAX_HISTORY - 1);
+              const start = Math.max(0, prevIndex - keep + 1);
+
+              setHistory(prevHistory => {
+                const base = prevHistory.slice(start, prevIndex + 1);
+                base.push(newEngine.clone());
+                return base;
+              });
+
+              // New index becomes the last element of the new history
+              return prevIndex - start + 1;
+            });
+          }, []);
+
+          const exportToFile = useCallback(() => {
+            try {
+              const state = engine.exportState();
+              const json = JSON.stringify(state, null, 2);
+              const blob = new Blob([json], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `hp15c-state-${new Date().toISOString().slice(0,10)}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              
+              setStatusMessage({ type: 'success', text: 'State exported successfully!' });
+              scheduleStatusClear(3000);
+            } catch (error) {
+              setStatusMessage({ type: 'error', text: 'Export failed: ' + error.message });
+              scheduleStatusClear(5000);
+            }
+          }, [engine]);
+
+          const importFromFile = useCallback((event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              try {
+                const json = e.target.result;
+                const state = JSON.parse(json);
+                const newEngine = CalculatorEngine.importState(state);
+                setEngine(newEngine);
+                saveState(newEngine);
+                
+                setStatusMessage({ type: 'success', text: 'State imported successfully!' });
+                scheduleStatusClear(3000);
+              } catch (error) {
+                setStatusMessage({ type: 'error', text: 'Import failed: ' + error.message });
+                scheduleStatusClear(5000);
+              }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+          }, [saveState]);
+
+          const loadExampleMacro = useCallback((macro) => {
+            try {
+              const newEngine = new CalculatorEngine();
+              newEngine.program = new ProgramManager(macro.code);
+              if (macro.initialStack) {
+                newEngine.stack = new StackManager(macro.initialStack);
+              }
+              setEngine(newEngine);
+              saveState(newEngine);
+              setShowMacros(false);
+              
+              setStatusMessage({ type: 'success', text: `Loaded: ${macro.name}` });
+              scheduleStatusClear(3000);
+            } catch (error) {
+              setStatusMessage({ type: 'error', text: 'Failed to load macro' });
+              scheduleStatusClear(5000);
+            }
+          }, [saveState]);
+
+          const undo = useCallback(() => {
+            if (engine.running) return;
+            if (historyIndex > 0) {
+              haptic(12);
+              setHistoryIndex(prev => prev - 1);
+              setEngine(history[historyIndex - 1].clone());
+            }
+          }, [historyIndex, history, haptic, engine.running]);
+
+          const redo = useCallback(() => {
+            if (engine.running) return;
+            if (historyIndex < history.length - 1) {
+              haptic(12);
+              setHistoryIndex(prev => prev + 1);
+              setEngine(history[historyIndex + 1].clone());
+            }
+          }, [historyIndex, history, haptic, engine.running]);
+
+          const handleDigit = useCallback((digit) => {
+            haptic(15);
+
+            if (engine.waitingForArg) {
+              if (engine.programMode) {
+                const newEngine = engine.addProgramInstruction(engine.pendingOp, digit);
+                const cleared = newEngine.clone();
+                cleared.waitingForArg = false;
+                cleared.pendingOp = null;
+                setEngine(cleared);
+                saveState(cleared);
+              } else {
+                const newEngine = engine.executeOperation(engine.pendingOp, digit);
+                const cleared = newEngine.clone();
+                cleared.waitingForArg = false;
+                cleared.pendingOp = null;
+                setEngine(cleared);
+                saveState(cleared);
+              }
+              return;
+            }
+
+            if (engine.programMode) {
+              setEngine(e => {
+                const updated = e.clone();
+                if (updated.entering) {
+                  updated.entryBuffer += digit;
+                } else {
+                  updated.entering = true;
+                  updated.entryBuffer = digit;
+                }
+                return updated;
+              });
+            } else {
+              const newEngine = engine.entering 
+                ? engine.appendDigit(digit)
+                : engine.startEntry(digit);
+              setEngine(newEngine);
+            }
+          }, [engine, haptic, saveState]);
+
+          const handleAlpha = useCallback((char) => {
+            haptic(15);
+
+            if (engine.waitingForArg) {
+              if (engine.programMode) {
+                const newEngine = engine.addProgramInstruction(engine.pendingOp, char);
+                const cleared = newEngine.clone();
+                cleared.waitingForArg = false;
+                cleared.pendingOp = null;
+                setEngine(cleared);
+                saveState(cleared);
+              } else {
+                const newEngine = engine.executeOperation(engine.pendingOp, char);
+                const cleared = newEngine.clone();
+                cleared.waitingForArg = false;
+                cleared.pendingOp = null;
+                setEngine(cleared);
+                saveState(cleared);
+              }
+            }
+          }, [engine, haptic, saveState]);
+
+          const handleDecimal = useCallback(() => {
+            haptic(15);
+
+            if (engine.programMode) {
+              setEngine(e => {
+                const updated = e.clone();
+                if (!updated.entryBuffer.includes('.')) {
+                  if (!updated.entering) {
+                    updated.entering = true;
+                    updated.entryBuffer = '0.';
+                  } else {
+                    updated.entryBuffer += '.';
+                  }
+                }
+                updated.shifted = false;
+                updated.gShifted = false;
+                return updated;
+              });
+            } else {
+              const newEngine = engine.entering
+                ? engine.appendDecimal()
+                : engine.startEntryText('0.');
+              const cleared = newEngine.clone();
+              cleared.shifted = false;
+              cleared.gShifted = false;
+              setEngine(cleared);
+            }
+          }, [engine, haptic]);
+
+          const handleEnter = useCallback(() => {
+            haptic(25);
+
+            if (engine.programMode) {
+              if (engine.entering) {
+                const withNum = engine.addProgramInstruction('NUMBER', engine.entryBuffer);
+                const final = withNum.clone();
+                final.entering = false;
+                setEngine(final);
+              }
+              const newEngine = engine.addProgramInstruction('ENTER');
+              setEngine(newEngine);
+              saveState(newEngine);
+            } else {
+              const newEngine = engine.executeOperation('ENTER');
+              setEngine(newEngine);
+              saveState(newEngine);
+            }
+          }, [engine, haptic, saveState]);
+
+          const handleOperation = useCallback((op) => {
+            haptic(18);
+
+            if (op === 'eex') {
+              if (!engine.programMode) {
+                const newEngine = engine.entering
+                  ? engine.appendExponent()
+                  : engine.startEntryText('0e');
+                setEngine(newEngine);
+              }
+              return;
+            }
+
+            if (op === 'chs') {
+              if (!engine.programMode && engine.entering && engine.entryBuffer.includes('e')) {
+                const newEngine = engine.toggleExponentSign();
+                setEngine(newEngine);
+                return;
+              }
+            }
+
+            if (['STO', 'RCL', 'GTO', 'GSB', 'LBL'].includes(op)) {
+              setEngine(e => {
+                const updated = e.clone();
+                updated.waitingForArg = true;
+                updated.pendingOp = op;
+                updated.entering = false;
+                return updated;
+              });
+              return;
+            }
+
+            if (engine.programMode) {
+              if (engine.entering) {
+                const withNum = engine.addProgramInstruction('NUMBER', engine.entryBuffer);
+                const cleared = withNum.clone();
+                cleared.entering = false;
+                setEngine(cleared);
+              }
+              const newEngine = engine.addProgramInstruction(op);
+              setEngine(newEngine);
+              saveState(newEngine);
+            } else {
+              const newEngine = engine.executeOperation(op);
+              setEngine(newEngine);
+              saveState(newEngine);
+            }
+          }, [engine, haptic, saveState]);
+
+// Soft-menu bridge (non-invasive): lets overlay call existing handlers without touching render tree.
+// Exposes:
+//   window.__hp15cDispatchOp(op)
+//   window.__hp15cGetEngine()
+try {
+  if (typeof window !== 'undefined') {
+    window.__hp15cDispatchOp = (op) => handleOperation(op);
+    window.__hp15cGetEngine = () => engine;
+  }
+} catch (_) {}
+
+
+
+          const handleClear = useCallback(() => {
+            haptic(30);
+            const newEngine = engine.clearAll();
+            setEngine(newEngine);
+            saveState(newEngine);
+          }, [engine, haptic, saveState]);
+
+          const setAngleModeFunc = useCallback((mode) => {
+            haptic(18);
+            const newEngine = engine.setAngleMode(mode);
+            setEngine(newEngine);
+            saveState(newEngine);
+          }, [engine, haptic, saveState]);
+
+          const toggleProgramMode = useCallback(() => {
+            haptic(20);
+            setEngine(e => {
+              const updated = e.clone();
+              updated.programMode = !updated.programMode;
+              updated.shifted = false;
+              updated.gShifted = false;
+              return updated;
+            });
+          }, [haptic]);
+
+          const clearProgram = useCallback(() => {
+            haptic(30);
+            const newEngine = engine.clearProgram();
+            setEngine(newEngine);
+            saveState(newEngine);
+          }, [engine, haptic, saveState]);
+
+          const singleStep = useCallback(() => {
+            haptic(15);
+            setEngine(e => {
+              const updated = e.clone();
+              updated.pc = Math.min(updated.pc + 1, updated.program.length());
+              updated.shifted = false;
+              updated.gShifted = false;
+              return updated;
+            });
+          }, [haptic]);
+
+          const backStep = useCallback(() => {
+            haptic(15);
+            setEngine(e => {
+              const updated = e.clone();
+              updated.pc = Math.max(updated.pc - 1, 0);
+              updated.shifted = false;
+              updated.gShifted = false;
+              return updated;
+            });
+          }, [haptic]);
+
+          const runStop = useCallback(() => {
+            haptic(20);
+            if (engine.running) {
+              const newEngine = engine.stopRun();
+              setEngine(newEngine);
+            } else {
+              const newEngine = engine.startRun();
+              setEngine(newEngine);
+            }
+          }, [engine, haptic]);
+
+          useEffect(() => {
+            if (engine.running) {
+              runIntervalRef.current = setInterval(() => {
+                setEngine(prev => {
+                  try {
+                    return prev.step();
+                  } catch (error) {
+                    console.error('Program execution error:', error);
+                    const errorEngine = prev.clone();
+                    errorEngine.running = false;
+                    errorEngine.errorMessage = 'Exec Error';
+                    return errorEngine;
+                  }
+                });
+              }, 10);
+            } else {
+              if (runIntervalRef.current) {
+                clearInterval(runIntervalRef.current);
+                runIntervalRef.current = null;
+              }
+            }
+            
+            return () => {
+              if (runIntervalRef.current) {
+                clearInterval(runIntervalRef.current);
+              }
+            };
+          }, [engine.running]);
+
+          const helpContent = useMemo(() => {
+            return {
+              basic: [
+                {
+                  title: 'RPN Basics',
+                  keywords: ['rpn', 'reverse', 'polish', 'notation', 'enter', 'stack'],
+                  content: 'Type: 2 ENTER 3 + → Result: 5. ENTER duplicates X. Scientific notation: 1.5 EEX 3 → 1500. During EEX entry, CHS toggles exponent sign.'
+                },
+                {
+                  title: 'Angle Modes',
+                  keywords: ['angle', 'deg', 'rad', 'grd'],
+                  content: 'g 7 DEG | g 8 RAD | g 9 GRD'
+                },
+                {
+                  title: 'Programming',
+                  keywords: ['program', 'prgm', 'run', 'stop', 'label'],
+                  content: 'f PRGM - Enter/exit program mode. R/S - Run/Stop. Use 0-9 or A-E for labels/memory. Max 100K instructions per run.'
+                }
+              ],
+              keys: [
+                {
+                  title: 'Functions',
+                  keywords: ['math', 'function', 'trig', 'log'],
+                  content: 'Math: √x, x², 1/x, yˣ, eˣ, ln, 10ˣ, log. Trig: SIN, COS, TAN + inverses. Stack: ENTER, x↔y, R↓, R↑, LSTx, CLx. Memory: STO/RCL 0-9,A-E. Programming: LBL, GTO, GSB, RTN, x=0, x≠0, x≤y, R/S'
+                }
+              ],
+              macros: [
+                {
+                  title: 'Save & Load',
+                  keywords: ['save', 'load', 'export', 'import', 'file', 'json'],
+                  content: (
+                    <>
+                      <p><strong>Export State:</strong> Click M → "💾 Export to File". Saves complete calculator state as JSON file (stack, memory, program, angle mode, etc.).</p>
+                      <p><strong>Import State:</strong> Click M → "📂 Import from File". Restores previously saved state from JSON file.</p>
+                      <p><strong>What Gets Saved:</strong> All 7 stack levels (X,Y,Z,T,U,V,W), all memory registers (0-9, A-E), complete program, Last X, angle mode, program counter.</p>
+                    </>
+                  )
+                },
+                {
+                  title: 'Example Programs',
+                  keywords: ['example', 'factorial', 'quadratic', 'pi', 'fibonacci', 'programs'],
+                  content: (
+                    <>
+                      <p><strong>Factorial (Label A):</strong> Calculate n! for integer n. Usage: 5 R/S → 120</p>
+                      <p><strong>Quadratic (Label B):</strong> Solve ax²+bx+c=0. Usage: c ENTER b ENTER a R/S. Example: 1 ENTER -5 ENTER 6 R/S → 3.0</p>
+                      <p><strong>Pi Approx (Label C):</strong> Leibniz series. Usage: 100 R/S → ≈3.14</p>
+                      <p><strong>Fibonacci (Label D):</strong> nth Fib number. Usage: 10 R/S → 55</p>
+                      <p>Click any example in the Macro menu to auto-load with test data.</p>
+                    </>
+                  )
+                },
+                {
+                  title: 'File Format',
+                  keywords: ['json', 'format', 'structure'],
+                  content: (
+                    <>
+                      <p>Files are saved in JSON format with these fields:</p>
+                      <div className="help-code">
+                        version: "5.4.2"<br/>
+                        timestamp: ISO datetime<br/>
+                        stack: [X,Y,Z,T,U,V,W]<br/>
+                        memory: &#123;0-9, A-E&#125;<br/>
+                        program: [instructions]<br/>
+                        lastX: number<br/>
+                        angleMode: DEG/RAD/GRD<br/>
+                        pc: program counter
+                      </div>
+                    </>
+                  )
+                },
+                {
+                  title: 'Troubleshooting',
+                  keywords: ['error', 'problem', 'help', 'fix', 'troubleshoot'],
+                  content: (
+                    <>
+                      <p><strong>Import Failed:</strong> Check JSON syntax. Ensure all required fields present. Verify register names are valid (0-9, A-E).</p>
+                      <p><strong>Wrong Results:</strong> Verify angle mode matches expectations. Check initial stack values. Confirm memory registers.</p>
+                      <p><strong>Export Issues:</strong> Check browser permissions. Ensure sufficient disk space.</p>
+                      <p><strong>Invalid JSON:</strong> Use JSON validator (JSONLint) to check file structure.</p>
+                    </>
+                  )
+                }
+              ],
+              settings: [
+                {
+                  title: 'Version',
+                  keywords: ['version', 'changelog', 'fixes'],
+                  content: `v5.4.3 (Enhanced Macro Help). Program: ${engine.program.length()} lines. NEW: Dedicated Macros tab in help. All v5.4 features: Export/import state, 4 example programs. All v5.3 fixes: Label handling, CHS during EEX, overflow protection, domain checking.`
+                },
+                {
+                  title: 'Features',
+                  keywords: ['features', 'rpn'],
+                  content: '✓ Correct ENTER ✓ Stable run loop ✓ Register validation ✓ EEX +/- support ✓ Label error handling ✓ Overflow protection ✓ Domain checking ✓ Macro save/load ✓ Example programs ✓ Enhanced in-app help'
+                }
+              ]
+            };
+          }, [engine.program]);
+
+          const filteredContent = useMemo(() => {
+            if (!searchQuery.trim()) return helpContent;
+            
+            const query = searchQuery.toLowerCase();
+            const filtered = {};
+            
+            Object.keys(helpContent).forEach(tab => {
+              filtered[tab] = helpContent[tab].filter(section => {
+                const titleMatch = section.title.toLowerCase().includes(query);
+                const keywordMatch = section.keywords.some(kw => kw.toLowerCase().includes(query));
+                const contentText = typeof section.content === 'string' 
+                  ? section.content 
+                  : section.content.props.children.map(c => 
+                      typeof c === 'string' ? c : (c.props?.children || '')
+                    ).join(' ');
+                const contentMatch = contentText.toLowerCase().includes(query);
+                return titleMatch || keywordMatch || contentMatch;
+              });
+            });
+            
+            return filtered;
+          }, [helpContent, searchQuery]);
+
+          const Button = ({ label, onClick, primary, shift, gshift, className }) => {
+            const showLabel = engine.shifted && shift ? shift : (engine.gShifted && gshift ? gshift : label);
+            const isShiftActive = (engine.shifted && shift) || (engine.gShifted && gshift);
+            
+            return (
+              <button
+                onClick={onClick}
+                className={`calc-btn ${primary ? 'primary' : ''} ${className || ''} ${isShiftActive ? 'shift-active' : ''}`}
+              >
+                {shift && <div className="shift-label yellow">{shift}</div>}
+                {gshift && <div className="shift-label blue">{gshift}</div>}
+                <div className="main-label">{showLabel}</div>
+              </button>
+            );
+          };
+
+          useEffect(() => {
+            const handleKeyboard = (e) => {
+              if (engine.waitingForArg) {
+                const key = e.key.toUpperCase();
+                if (VALID_REGISTERS.includes(key)) {
+                  e.preventDefault();
+                  handleAlpha(key);
+                  return;
+                }
+              }
+              
+              if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+                undo();
+              } else if (e.ctrlKey && e.key === 'y') {
+                e.preventDefault();
+                redo();
+              } else if (e.key >= '0' && e.key <= '9') {
+                handleDigit(e.key);
+              } else if (e.key === '.') {
+                handleDecimal();
+              } else if (e.key === 'Enter') {
+                handleEnter();
+              } else if (e.key === '+') {
+                if (engine.entering && engine.entryBuffer.includes('e')) {
+                  setEngine(e => e.appendExponentSign('+'));
+                } else {
+                  handleOperation('+');
+                }
+              } else if (e.key === '-') {
+                if (engine.entering && engine.entryBuffer.includes('e')) {
+                  setEngine(e => e.appendExponentSign('-'));
+                } else {
+                  handleOperation('-');
+                }
+              } else if (e.key === '*') {
+                handleOperation('*');
+              } else if (e.key === '/') {
+                handleOperation('/');
+              } else if (e.key === 'Escape') {
+                if (showSettings) {
+                  setShowSettings(false);
+                } else if (showMacros) {
+                  setShowMacros(false);
+                } else if (engine.waitingForArg) {
+                  setEngine(e => {
+                    const updated = e.clone();
+                    updated.waitingForArg = false;
+                    updated.pendingOp = null;
+                    return updated;
+                  });
+                } else {
+                  handleClear();
+                }
+              }
+            };
+
+            window.addEventListener('keydown', handleKeyboard);
+            return () => window.removeEventListener('keydown', handleKeyboard);
+          }, [undo, redo, handleDigit, handleDecimal, handleEnter, handleOperation, handleClear, handleAlpha, showSettings, showMacros, engine]);
+
+          const stackArray = engine.stack.toArray();
+
+          return (
+            <div className="calculator">
+              <div className="display-container">
+                <div className="model-badge">HP-15C v5.4.3</div>
+                <div className="stack-display">
+                  <div className="stack-line"><span>W:</span> <span>{formatStackValue(stackArray[6])}</span></div>
+                  <div className="stack-line"><span>V:</span> <span>{formatStackValue(stackArray[5])}</span></div>
+                  <div className="stack-line"><span>U:</span> <span>{formatStackValue(stackArray[4])}</span></div>
+                  <div className="stack-line"><span>T:</span> <span>{formatStackValue(stackArray[3])}</span></div>
+                  <div className="stack-line"><span>Z:</span> <span>{formatStackValue(stackArray[2])}</span></div>
+                  <div className="stack-line"><span>Y:</span> <span>{formatStackValue(stackArray[1])}</span></div>
+                </div>
+                <div className="display">{engine.getDisplay()}</div>
+                <div className="indicators">
+                  <span>{engine.shifted ? 'f' : engine.gShifted ? 'g' : ''}</span>
+                  <span>
+                    {engine.waitingForArg && <span className="waiting-indicator">ARG </span>}
+                    {engine.programMode && <span className="prgm-indicator">PRGM </span>}
+                    {engine.running && <span className="running-indicator">RUN </span>}
+                    <span className="angle-mode">{engine.angleMode}</span>
+                  </span>
+                  <span>{historyIndex > 0 ? '←' : ''}{historyIndex < history.length - 1 ? '→' : ''}</span>
+                </div>
+              </div>
+
+              <div className="buttons">
+                <Button label="√x" shift="x²" onClick={() => engine.shifted ? handleOperation('x²') : handleOperation('sqrt')} />
+                <Button label="eˣ" shift="LN" onClick={() => engine.shifted ? handleOperation('ln') : handleOperation('exp')} />
+                <Button label="10ˣ" shift="LOG" onClick={() => engine.shifted ? handleOperation('log') : handleOperation('10^x')} />
+                <Button label="yˣ" shift="%" onClick={() => handleOperation('y^x')} />
+                <Button label="1/x" shift="Δ%" onClick={() => handleOperation('1/x')} />
+                <Button label="ON" onClick={handleClear} className="on-btn" />
+
+                <Button label="SST" gshift="BST" onClick={() => engine.gShifted ? backStep() : singleStep()} />
+                <Button label="GTO" gshift="HYP" onClick={() => !engine.gShifted && handleOperation('GTO')} />
+                <Button label="SIN" gshift="SIN⁻¹" onClick={() => engine.gShifted ? handleOperation('asin') : handleOperation('sin')} />
+                <Button label="COS" gshift="COS⁻¹" onClick={() => engine.gShifted ? handleOperation('acos') : handleOperation('cos')} />
+                <Button label="TAN" gshift="TAN⁻¹" onClick={() => engine.gShifted ? handleOperation('atan') : handleOperation('tan')} />
+                <Button label="CHS" gshift="ABS" onClick={() => engine.gShifted ? handleOperation('abs') : handleOperation('chs')} />
+
+                <Button label="R/S" gshift="P/R" onClick={runStop} />
+                <Button label="GSB" gshift="RTN" onClick={() => engine.gShifted ? handleOperation('RTN') : handleOperation('GSB')} />
+                <Button label="R↓" gshift="R↑" onClick={() => engine.gShifted ? handleOperation('R↑') : handleOperation('R↓')} />
+                <Button label="x↔y" gshift="RND" onClick={() => handleOperation('x↔y')} />
+                <Button label="←" gshift="CLx" onClick={() => engine.gShifted && handleOperation('clx')} />
+                <Button label="EEX" gshift="π" onClick={() => engine.gShifted ? handleOperation('pi') : handleOperation('eex')} />
+
+                <Button label="STO" gshift="INT" onClick={() => handleOperation('STO')} />
+                <Button label="RCL" gshift="MEM" onClick={() => handleOperation('RCL')} />
+                <Button label="7" gshift="DEG" onClick={() => engine.gShifted ? setAngleModeFunc('DEG') : handleDigit('7')} />
+                <Button label="8" gshift="RAD" onClick={() => engine.gShifted ? setAngleModeFunc('RAD') : handleDigit('8')} />
+                <Button label="9" gshift="GRD" onClick={() => engine.gShifted ? setAngleModeFunc('GRD') : handleDigit('9')} />
+                <Button label="÷" gshift="x≤y" onClick={() => engine.gShifted ? handleOperation('x≤y') : handleOperation('/')} />
+
+                <Button label="f" shift="PRGM" onClick={() => engine.shifted ? toggleProgramMode() : (haptic(15), setEngine(e => { const u = e.clone(); u.shifted = !u.shifted; u.gShifted = false; return u; }))} primary className="f-btn" />
+                <Button label="g" gshift="P.CL" onClick={() => engine.gShifted ? clearProgram() : (haptic(15), setEngine(e => { const u = e.clone(); u.gShifted = !u.gShifted; u.shifted = false; return u; }))} primary className="g-btn" />
+                <Button label="4" gshift="SF" onClick={() => handleDigit('4')} />
+                <Button label="5" gshift="CF" onClick={() => handleDigit('5')} />
+                <Button label="6" gshift="F?" onClick={() => handleDigit('6')} />
+                <Button label="×" gshift="x=0" onClick={() => engine.gShifted ? handleOperation('x=0') : handleOperation('*')} />
+
+                <div className="undo-redo-group">
+                  <button 
+                    onClick={undo}
+                    disabled={historyIndex <= 0 || engine.running}
+                    className="calc-btn undo-btn-stack"
+                  >
+                    <div className="main-label">UNDO</div>
+                  </button>
+                  <button 
+                    onClick={redo}
+                    disabled={historyIndex >= history.length - 1 || engine.running}
+                    className="calc-btn redo-btn-stack"
+                  >
+                    <div className="main-label">REDO</div>
+                  </button>
+                </div>
+
+                <Button 
+                  label="ENTER" 
+                  gshift="LSTx"
+                  shift="LBL"
+                  onClick={() => {
+                    if (engine.shifted) {
+                      handleOperation('LBL');
+                    } else if (engine.gShifted) {
+                      handleOperation('lstx');
+                    } else {
+                      handleEnter();
+                    }
+                  }}
+                  primary 
+                  className="enter-btn-tall" 
+                />
+
+                <Button label="1" gshift="→P" onClick={() => handleDigit('1')} />
+                <Button label="2" gshift="→H" onClick={() => handleDigit('2')} />
+                <Button label="3" gshift="→DEG" onClick={() => handleDigit('3')} />
+                <Button label="−" gshift="TEST" onClick={() => handleOperation('-')} />
+
+                <Button label="0" gshift="x̄" onClick={() => handleDigit('0')} />
+                <Button label="·" gshift="s" onClick={handleDecimal} />
+                <Button label="Σ+" gshift="Σ−" onClick={() => haptic(15)} />
+                <Button label="+" gshift="Cy,x" onClick={() => handleOperation('+')} />
+              </div>
+
+              <div className="alpha-row">
+                <button className="alpha-btn" onClick={() => handleAlpha('A')}>A</button>
+                <button className="alpha-btn" onClick={() => handleAlpha('B')}>B</button>
+                <button className="alpha-btn" onClick={() => handleAlpha('C')}>C</button>
+                <button className="alpha-btn" onClick={() => handleAlpha('D')}>D</button>
+                <button className="alpha-btn" onClick={() => handleAlpha('E')}>E</button>
+              </div>
+
+              <button className={`settings-btn-float ${helpButtonPosition}`} onClick={() => { haptic(15); setShowSettings(!showSettings); setHelpTab('basic'); setSearchQuery(''); }}>?</button>
+              <button className="macro-btn-float" onClick={() => { haptic(15); setShowMacros(!showMacros); }}>M</button>
+
+              {showMacros && (
+                <div className="settings-modal" onClick={() => { haptic(10); setShowMacros(false); }}>
+                  <div className="settings-content" onClick={(e) => e.stopPropagation()}>
+                    <div className="settings-header">
+                      <h3>Macro System</h3>
+                      <button className="close-btn" onClick={() => { haptic(15); setShowMacros(false); }}>×</button>
+                    </div>
+
+                    <div id="hp15c-macro-panel-host" style={{ margin: '10px 0' }}></div>
+
+                    <div className="macro-section">
+                      <h4 style={{ color: '#d4af37', fontSize: '15px', marginBottom: '10px' }}>Save/Load State</h4>
+                      <div className="macro-buttons">
+                        <button className="macro-btn primary" onClick={exportToFile}>
+                          💾 Export to File
+                        </button>
+                        <label className="file-input-label" style={{ flex: 1, minWidth: '100px' }}>
+                          📂 Import from File
+                          <input 
+                            ref={fileInputRef}
+                            type="file" 
+                            
+                            onChange={importFromFile}
+                            className="file-input-hidden"
+                          />
+                        </label>
+                      </div>
+                      
+{statusMessage && (
+  <div className={`status-message ${statusMessage.type === 'success' ? 'status-success' : (statusMessage.type === 'info' ? 'status-info' : 'status-error')}`}>
+    <pre className="status-pre">{statusMessage.text}</pre>
+  </div>
+)}
+                    </div>
+
+                    <div className="macro-section">
+                      <h4 style={{ color: '#d4af37', fontSize: '15px', marginBottom: '10px' }}>Example Programs</h4>
+                      {EXAMPLE_MACROS.map((macro, idx) => (
+                        <div 
+                          key={idx} 
+                          className="example-macro"
+                          onClick={() => {
+                            haptic(15);
+                            loadExampleMacro(macro);
+                          }}
+                        >
+                          <div className="example-macro-title">{macro.name}</div>
+                          <div className="example-macro-desc">{macro.description}</div>
+                          <div className="example-macro-code">
+                            {macro.code.slice(0, 5).map((instr, i) => (
+                              <div key={i}>{instr.op}{instr.arg ? ' ' + instr.arg : ''}</div>
+                            ))}
+                            {macro.code.length > 5 && <div>... ({macro.code.length} instructions)</div>}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="macro-section">
+                      
+                    <div className="macro-section">
+                      <h4 style={{ color: '#d4af37', fontSize: '15px', marginBottom: '10px' }}>Verification</h4>
+                      <p style={{ fontSize: '12px', color: '#7fa87f', lineHeight: '1.5' }}>
+                        Runs a deterministic test suite implemented as macros against a fresh calculator engine. This validates core ops,
+                        macro execution, and error handling without touching your current state.
+                      </p>
+                      <div className="macro-buttons">
+                        <input
+                          ref={verifyFileInputRef}
+                          type="file"
+                          accept="*/*"
+                          className="file-input-hidden"
+                          onChange={importVerifySuiteFromFile}
+                        />
+
+                        <button className="macro-btn" onClick={() => {
+                          haptic(15);
+                          if (verifyFileInputRef.current) verifyFileInputRef.current.click();
+                        }}>
+                          📂 Load Verify Suite
+                        </button>
+
+                        <button className="macro-btn primary" disabled={!loadedVerifySuite || verifyRunning} onClick={() => {
+                          haptic(20);
+                          if (statusClearTimerRef.current) { try { clearTimeout(statusClearTimerRef.current); } catch(_) {} statusClearTimerRef.current = null; }
+                          setVerifyRunning(true);
+                          setVerifyCounts({ pass: 0, fail: 0 });
+                          setStatusMessage({ type: 'info', text: 'Running verification…' });
+                          setTimeout(() => {
+                            try {
+                              const res = runUserVerifySuite(loadedVerifySuite);
+                              try { window.HP15C_VERIFY = window.HP15C_VERIFY || {}; window.HP15C_VERIFY.last = res; } catch(_){}
+                              setLastVerification(res);
+                              setVerifyCounts({ pass: res.pass || 0, fail: res.fail || 0 });
+                              setStatusMessage({
+                                type: res.fail === 0 ? 'success' : 'error',
+                                text: buildFailureOnlyReport(res)
+                              });
+                            } catch (err) {
+                              setStatusMessage({ type: 'error', text: 'Run suite failed: ' + (err?.message || String(err)) });
+                            } finally {
+                              setVerifyRunning(false);
+                              setTimeout(() => {
+                                try {
+                                  const el = document.querySelector('.status-message');
+                                  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                } catch(_) {}
+                              }, 0);
+                            }
+                          }, 0);
+                        }}>
+                          ✅ Run Loaded Suite
+                        </button>
+
+                        <button className="macro-btn" disabled={!lastVerification && !window.HP15C_VERIFY?.last} onClick={() => {
+                          haptic(15);
+                          const data = lastVerification || window.HP15C_VERIFY?.last || null;
+                          if (!data) {
+                            setStatusMessage({ type: 'error', text: 'No verification output to save yet.' });
+                            scheduleStatusClear(3000);
+                            return;
+                          }
+                          saveJsonToFile(data, 'hp15c-verification');
+                        }}>
+                          💾 Save Verification Output
+                        </button>
+                      </div>
+                    </div>
+
+<h4 style={{ color: '#d4af37', fontSize: '15px', marginBottom: '10px' }}>About Macros</h4>
+                      <p style={{ fontSize: '12px', color: '#7fa87f', lineHeight: '1.5' }}>
+                        Export saves the complete calculator state including stack, memory, program, and settings to a JSON file. 
+                        Import restores a previously saved state. Example programs demonstrate programming techniques.
+                        Click an example to load it automatically. See the "Macros" tab in help (? button) for detailed information.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {showSettings && (
+                <div className="settings-modal" onClick={() => { haptic(10); setShowSettings(false); setSearchQuery(''); }}>
+                  <div className="settings-content" onClick={(e) => e.stopPropagation()}>
+                    <div className="settings-header">
+                      <h3>HP-15C Help</h3>
+                      <button className="close-btn" onClick={() => { haptic(15); setShowSettings(false); setSearchQuery(''); }}>×</button>
+                    </div>
+                    
+                    <div className="search-container">
+                      <input 
+                        type="text"
+                        className="search-input"
+                        placeholder="Search help..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        autoFocus
+                      />
+                      {searchQuery && (
+                        <div className="search-results-count">
+                          Found {Object.values(filteredContent).flat().length} result(s)
+                        </div>
+                      )}
+                    </div>
+
+                    {!searchQuery && (
+                      <div className="help-tabs">
+                        <button 
+                          className={`help-tab ${helpTab === 'basic' ? 'active' : ''}`}
+                          onClick={() => { haptic(10); setHelpTab('basic'); }}
+                        >Basic</button>
+                        <button 
+                          className={`help-tab ${helpTab === 'keys' ? 'active' : ''}`}
+                          onClick={() => { haptic(10); setHelpTab('keys'); }}
+                        >Functions</button>
+                        <button 
+                          className={`help-tab ${helpTab === 'macros' ? 'active' : ''}`}
+                          onClick={() => { haptic(10); setHelpTab('macros'); }}
+                        >Macros</button>
+                        <button 
+                          className={`help-tab ${helpTab === 'settings' ? 'active' : ''}`}
+                          onClick={() => { haptic(10); setHelpTab('settings'); }}
+                        >About</button>
+                      </div>
+                    )}
+
+                    <div className="help-content">
+                      {searchQuery ? (
+                        Object.values(filteredContent).flat().length > 0 ? (
+                          Object.entries(filteredContent).map(([tab, sections]) => 
+                            sections.map((section, idx) => (
+                              <div key={`${tab}-${idx}`} className="help-section">
+                                <h4>{section.title}</h4>
+                                {typeof section.content === 'string' ? <p>{section.content}</p> : section.content}
+                              </div>
+                            ))
+                          )
+                        ) : (
+                          <div className="no-results">No results found for "{searchQuery}"</div>
+                        )
+                      ) : (
+                        <>
+                          {helpTab === 'basic' && filteredContent.basic.map((section, idx) => (
+                            <div key={idx} className="help-section">
+                              <h4>{section.title}</h4>
+                              <p>{section.content}</p>
+                            </div>
+                          ))}
+                          {helpTab === 'keys' && filteredContent.keys.map((section, idx) => (
+                            <div key={idx} className="help-section">
+                              <h4>{section.title}</h4>
+                              <p>{section.content}</p>
+                            </div>
+                          ))}
+                          {helpTab === 'macros' && filteredContent.macros.map((section, idx) => (
+                            <div key={idx} className="help-section">
+                              <h4>{section.title}</h4>
+                              {typeof section.content === 'string' ? <p>{section.content}</p> : section.content}
+                            </div>
+                          ))}
+                          {helpTab === 'settings' && (
+                            <>
+                              {filteredContent.settings.map((section, idx) => (
+                                <div key={idx} className="help-section">
+                                  <h4>{section.title}</h4>
+                                  <p>{section.content}</p>
+                                </div>
+                              ))}
+                              <div className="help-section">
+                                <h4>Help Button Position</h4>
+                                <div className="position-selector">
+                                  <button 
+                                    className={`position-btn ${helpButtonPosition === 'top-left' ? 'active' : ''}`}
+                                    onClick={() => { haptic(10); setHelpButtonPosition('top-left'); }}
+                                  >↖ Top Left</button>
+                                  <button 
+                                    className={`position-btn ${helpButtonPosition === 'top-right' ? 'active' : ''}`}
+                                    onClick={() => { haptic(10); setHelpButtonPosition('top-right'); }}
+                                  >↗ Top Right</button>
+                                  <button 
+                                    className={`position-btn ${helpButtonPosition === 'bottom-left' ? 'active' : ''}`}
+                                    onClick={() => { haptic(10); setHelpButtonPosition('bottom-left'); }}
+                                  >↙ Bottom Left</button>
+                                  <button 
+                                    className={`position-btn ${helpButtonPosition === 'bottom-right' ? 'active' : ''}`}
+                                    onClick={() => { haptic(10); setHelpButtonPosition('bottom-right'); }}
+                                  >↘ Bottom Right</button>
+                                </div>
+                              </div>
+                              <div className="help-section">
+                                <h4>Haptic Feedback</h4>
+                                <div className="haptic-control">
+                                  <input 
+                                    type="range" 
+                                    min="0" 
+                                    max="5" 
+                                    value={hapticIntensity}
+                                    onChange={(e) => {
+                                      const newValue = parseInt(e.target.value);
+                                      setHapticIntensity(newValue);
+                                      if (newValue > 0 && 'vibrate' in navigator) {
+                                        navigator.vibrate(10 * newValue);
+                                      }
+                                    }}
+                                    className="haptic-slider"
+                                  />
+                                  <span className="haptic-value">{hapticIntensity === 0 ? 'OFF' : hapticIntensity}</span>
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<HP15CCalculator />);
+    </script>
+
+<script>
+/* v5.4.8-safe overlay: macro recorder + verification runner (does not touch React tree)
+   Design rule: keep React render tree immutable; use prototype wrappers + DOM overlay only.
+*/
+(function(){
+  const W = window;
+  const nowIso = () => new Date().toISOString();
+
+  // ---------- recorder state ----------
+  const REC = {
+    recording: false,
+    title: "HP-15C Macro",
+    startedUtc: null,
+    initialState: null,
+    events: [],
+    notes: ""
+  };
+
+  function encNonFinite(v){
+    if (typeof v !== 'number') return v;
+    if (Number.isFinite(v)) return v;
+    if (Number.isNaN(v)) return { __hp15c_nonfinite: 'NaN' };
+    return { __hp15c_nonfinite: (v === Infinity ? '+Inf' : '-Inf') };
+  }
+
+  function snapshotEngine(engine){
+    if (!engine || typeof engine.exportState !== 'function') return null;
+    try { return engine.exportState(); } catch(e){ return null; }
+  }
+
+  function macroEnvelope(initialState, events, meta={}){
+    return {
+      schema: "hp15c-macro@1",
+      appVersion: "5.4.4",
+      engineVersion: "core@5.4.4",
+      title: meta.title || REC.title,
+      createdUtc: meta.createdUtc || nowIso(),
+      notes: meta.notes || "",
+      initialState: initialState || null,
+      events: events || [],
+      expected: meta.expected || null
+    };
+  }
+
+  // ---------- prototype wrappers ----------
+  function installWrappers(){
+    if (W.__hp15c_wrapped) return;
+    const CE = W.CalculatorEngine;
+    if (!CE || !CE.prototype) return;
+
+    function wrapMethod(name, fn){
+      const orig = CE.prototype[name];
+      if (typeof orig !== 'function') return;
+      if (orig.__hp15c_wrapped) return;
+      CE.prototype[name] = function(...args){
+        // Track "current" engine instance for overlay tools.
+        W.__hp15c_currentEngine = this;
+
+        if (REC.recording){
+          // Capture initial state on first observed interaction.
+          if (!REC.initialState){
+            REC.initialState = snapshotEngine(this);
+          }
+          try { fn(this, args); } catch(e) {}
+        }
+        const out = orig.apply(this, args);
+        // keep current engine up to date even after clone returns, when wrapper called on clone
+        W.__hp15c_currentEngine = out && typeof out === 'object' ? out : this;
+        return out;
+      };
+      CE.prototype[name].__hp15c_wrapped = true;
+      CE.prototype[name].__hp15c_orig = orig;
+    }
+
+    wrapMethod("appendDigit", (eng, args)=>{
+      REC.events.push({ t:"digit", d:String(args[0] ?? "") });
+    });
+
+    wrapMethod("executeOperation", (eng, args)=>{
+      const op = String(args[0] ?? "");
+      const arg = (args.length > 1 ? args[1] : null);
+      const evt = { t:"op", op };
+      if (arg !== null && arg !== undefined) evt.arg = arg;
+      REC.events.push(evt);
+    });
+
+    wrapMethod("commitEntry", ()=>{
+      REC.events.push({ t:"op", op:"COMMIT" });
+    });
+
+    W.__hp15c_wrapped = true;
+  }
+
+  // ---------- simulation runner ----------
+  function runMacroSim(macro){
+    const CE = W.CalculatorEngine;
+    if (!CE) return { ok:false, error:"CalculatorEngine not found." };
+
+    let eng;
+    try {
+      if (macro && macro.initialState && typeof CE.importState === 'function'){
+        eng = CE.importState(macro.initialState);
+      } else {
+        eng = new CE();
+      }
+    } catch(e){
+      return { ok:false, error:"Failed to initialize engine: " + e.message };
+    }
+
+    const events = Array.isArray(macro?.events) ? macro.events : [];
+    const trace = [];
+    for (let i=0;i<events.length;i++){
+      const ev = events[i] || {};
+      try{
+        if (ev.t === "digit"){
+          eng = eng.appendDigit(String(ev.d ?? ""));
+        } else if (ev.t === "op"){
+          if (ev.op === "COMMIT"){
+            eng = eng.commitEntry();
+          } else {
+            eng = eng.executeOperation(String(ev.op ?? ""), ev.arg ?? null);
+          }
+        }
+        if (i < 20) trace.push({i, ev, x: eng.stack?.x, y: eng.stack?.y, err: eng.errorMessage});
+      } catch(e){
+        return { ok:false, error:`Event ${i} failed: ${e.message}`, trace };
+      }
+    }
+    const finalState = snapshotEngine(eng);
+    return { ok:true, finalState, trace };
+  }
+
+  function shallowCompare(a,b){
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  // ---------- verification suite ----------
+  const SUITE = [
+    {
+      name:"mul_basic",
+      macro: macroEnvelope(
+        null,
+        [
+          {t:"digit", d:"1"},
+          {t:"digit", d:"2"},
+          {t:"op", op:"ENTER"},
+          {t:"digit", d:"5"},
+          {t:"op", op:"*"}
+        ],
+        { title:"mul_basic", expected:{ x: 60 } }
+      )
+    },
+    {
+      name:"add_basic",
+      macro: macroEnvelope(
+        null,
+        [
+          {t:"digit", d:"7"},
+          {t:"op", op:"ENTER"},
+          {t:"digit", d:"4"},
+          {t:"op", op:"+"}
+        ],
+        { title:"add_basic", expected:{ x: 11 } }
+      )
+    },
+    {
+      name:"chs_sign",
+      macro: macroEnvelope(
+        null,
+        [
+          {t:"digit", d:"9"},
+          {t:"op", op:"CHS"}
+        ],
+        { title:"chs_sign", expected:{ x: -9 } }
+      )
+    }
+  ];
+
+  function evalExpected(finalState, expected){
+    if (!expected) return {pass:true};
+    const stack = finalState?.stack || [];
+    const x = stack[0];
+    const y = stack[1];
+    const eX = expected.x;
+    const eY = expected.y;
+    if (typeof eX === "number" && typeof x === "number"){
+      if (Math.abs(x - eX) > 1e-12) return {pass:false, msg:`X ${x} != ${eX}`};
+    }
+    if (typeof eY === "number" && typeof y === "number"){
+      if (Math.abs(y - eY) > 1e-12) return {pass:false, msg:`Y ${y} != ${eY}`};
+    }
+    return {pass:true};
+  }
+
+  // ---------- overlay UI ----------
+  function el(tag, attrs={}, children=[]){
+    const n = document.createElement(tag);
+    for (const [k,v] of Object.entries(attrs)){
+      if (k === "style") Object.assign(n.style, v);
+      else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+      else if (v !== null && v !== undefined) n.setAttribute(k, String(v));
+    }
+    (Array.isArray(children)?children:[children]).filter(Boolean).forEach(c=>{
+      if (typeof c === "string") n.appendChild(document.createTextNode(c));
+      else n.appendChild(c);
+    });
+    return n;
+  }
+
+  function downloadJson(obj, filename){
+    const json = JSON.stringify(obj, null, 2);
+    const blob = new Blob([json], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+
+  function installOverlay(){
+    // Consolidated macro system: mount inside the Macro System modal (no floating corner UI).
+    if (W.__hp15c_overlayInstalled) return true;
+
+    const host = document.getElementById("hp15c-macro-panel-host");
+    if (!host) return false;
+
+    // Clear host and mount the panel
+    host.innerHTML = "";
+
+    const panel = el("div", {style:{
+      width:"100%", maxHeight:"55vh", overflow:"auto",
+      background:"rgba(20,20,20,0.92)", color:"#fff",
+      border:"1px solid rgba(255,255,255,0.15)", borderRadius:"12px",
+      padding:"10px", boxShadow:"0 10px 30px rgba(0,0,0,0.4)"
+    }});
+
+    const status = el("div", {style:{fontSize:"12px", opacity:"0.85", marginTop:"6px"}});
+    function setStatus(msg){ status.textContent = msg || ""; }
+
+    const title = el("div", {style:{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:"8px"}}, [
+      el("div", {style:{fontWeight:"700"}}, ["Macros & Verification"]),
+      el("div", {style:{fontSize:"12px", opacity:"0.8"}}, ["overlay runner"])
+    ]);
+
+    const recRow = el("div", {style:{display:"flex", gap:"6px", flexWrap:"wrap"}}, [
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick:()=>{
+        REC.recording = true;
+        REC.startedUtc = nowIso();
+        REC.initialState = safeReadState();
+        REC.events = [];
+        setStatus("Recording… (press calculator keys)");
+      }}, ["Start Rec"]),
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick:()=>{
+        REC.recording = false;
+        setStatus(`Stopped. Events: ${REC.events.length}`);
+      }}, ["Stop"]),
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick:()=>{
+        const macro = macroEnvelope(REC.initialState, REC.events, { title: "HP-15C Macro", createdUtc: REC.startedUtc || nowIso(), notes: REC.notes });
+        downloadJson(macro, `hp15c-macro-${new Date().toISOString().slice(0,10)}.json`);
+        setStatus("Macro exported.");
+      }}, ["Export"])
+    ]);
+
+    const fileIn = el("input", {type:"file", accept:"*/*", style:{display:"none"}});
+    let loadedMacro = null;
+    let lastReport = null;
+
+    const loadBtn = el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick:()=>fileIn.click()}, ["Load Macro"]);
+    fileIn.addEventListener("change", (e)=>{
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        try{
+          const raw = String(reader.result || "").replace(/^\uFEFF/, "").trim();
+          if (!raw) throw new Error("Empty file");
+          let parsed = JSON.parse(raw);
+
+          // Accept either a single macro/suite object, or a wrapper { items: [...] }.
+          if (parsed && typeof parsed === "object" && Array.isArray(parsed.items) && parsed.items.length === 1){
+            parsed = parsed.items[0];
+          }
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)){
+            throw new Error("Expected a JSON object (macro or verification suite).");
+          }
+
+          // Auto-detect schema if missing.
+          if (!parsed.schema){
+            if (Array.isArray(parsed.tests)) parsed.schema = "hp15c-verify-suite@1";
+            else if (Array.isArray(parsed.events)) parsed.schema = "hp15c-macro@1";
+          }
+
+          // Accept macro or suite; keep others loadable but warn.
+          const sch = String(parsed.schema || "");
+          loadedMacro = parsed;
+
+          const label = loadedMacro.title || loadedMacro.name || "unnamed";
+          if (sch.startsWith("hp15c-macro@")){
+            setStatus(`Loaded macro: ${label}`);
+          } else if (sch.startsWith("hp15c-verify-suite@")){
+            setStatus(`Loaded suite: ${label}`);
+          } else {
+            setStatus(`Loaded (unknown schema): ${label}`);
+          }
+        } catch(err){
+          setStatus("Load failed: " + (err?.message || String(err)));
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+
+    const runRow = el("div", {style:{display:"flex", gap:"6px", flexWrap:"wrap", marginTop:"8px"}}, [
+      loadBtn,
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick: () => {
+      try {
+        if (!lastReport) {
+          runVerificationSuite();
+        }
+        if (!lastReport) throw new Error("No report to save");
+        downloadJson(
+          lastReport,
+          `hp15c-verify-report-${new Date().toISOString().slice(0,10)}.json`
+        );
+        setStatus("Report saved.");
+      } catch(err){
+          setStatus("Run Sim failed: " + (err?.message || String(err)));
+        }
+      }}, ["Run Sim"]),
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick: () => {
+      try {
+        if (!lastReport) {
+          runVerificationSuite();
+        }
+        if (!lastReport) throw new Error("No report to save");
+        downloadJson(
+          lastReport,
+          `hp15c-verify-report-${new Date().toISOString().slice(0,10)}.json`
+        );
+        setStatus("Report saved.");
+      } catch(err){
+          setStatus("Run Suite failed: " + (err?.message || String(err)));
+        }
+      }}, ["Run Suite"]),
+      el("button", {style:{padding:"6px 8px", cursor:"pointer"}, onclick: () => {
+      try {
+        if (!lastReport) {
+          runVerificationSuite();
+        }
+        if (!lastReport) throw new Error("No report to save");
+        downloadJson(
+          lastReport,
+          `hp15c-verify-report-${new Date().toISOString().slice(0,10)}.json`
+        );
+        setStatus("Report saved.");
+      } catch(err){
+          setStatus("Save Report failed: " + (err?.message || String(err)) + " + (err?.message || String(err)));
+        }
+      }}, ["Save Report"])
+    ]);
+
+    const help = el("div", {style:{fontSize:"12px", opacity:"0.85", marginTop:"10px", lineHeight:"1.35"}}, [
+      el("div", {style:{fontWeight:"700", marginBottom:"4px"}}, ["Notes"]),
+      el("div", {}, ["• Start Rec captures key events; Export saves hp15c-macro@1 JSON."]),
+      el("div", {}, ["• Load Macro + Run Sim replays one macro."]),
+      el("div", {}, ["• Run Suite executes the built-in verification pack with assertions."])
+    ]);
+
+    panel.appendChild(title);
+    panel.appendChild(recRow);
+    panel.appendChild(runRow);
+    panel.appendChild(fileIn);
+    panel.appendChild(status);
+    panel.appendChild(help);
+
+    host.appendChild(panel);
+
+    // install wrappers immediately, harmless
+    installWrappers();
+    W.__hp15c_overlayInstalled = true;
+    setStatus("Ready.");
+    return true;
+  }
+
+  // Mount when the Macro System modal renders (single system; no floating widget)
+  const tryMount = ()=>{ try{ return installOverlay(); } catch { return false; } };
+
+  if (!tryMount()){
+    const obs = new MutationObserver(()=>{
+      if (tryMount()) obs.disconnect();
+    });
+    obs.observe(document.body, {childList:true, subtree:true});
+  }})();
+</script>
+
+
+<!-- Soft Menu Overlay (A–F) -->
+<style>
+  #hp15cSoftMenu {
+    position: absolute;
+    top: 78px; /* below display; tweak if needed */
+    right: 10px;
+    z-index: 9999;
+    display: none;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.18);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+  #hp15cSoftMenu button {
+    width: 44px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(0,0,0,0.25);
+    color: #e8e8e8;
+    font-family: monospace;
+    font-size: 16px;
+  }
+  #hp15cSoftMenu button:active { transform: scale(0.98); }
+</style>
+<div id="hp15cSoftMenu" aria-label="Soft Menu A-F">
+  <button data-soft="A">A</button>
+  <button data-soft="B">B</button>
+  <button data-soft="C">C</button>
+  <button data-soft="D">D</button>
+  <button data-soft="E">E</button>
+  <button data-soft="F">F</button>
+</div>
+<script>
+  (function(){
+    function safe(fn){ try { return fn(); } catch(e) { return null; } }
+    function getEngine(){ return safe(function(){ return window.__hp15cGetEngine && window.__hp15cGetEngine(); }); }
+    function dispatch(op){ safe(function(){ window.__hp15cDispatchOp && window.__hp15cDispatchOp(op); }); }
+
+    function softAction(letter){
+      var eng = getEngine();
+      var fShift = eng && eng.shifted;
+      var gShift = eng && eng.gShifted;
+
+      // Requested mapping:
+      //   Q in f+A
+      //   QINV in g+A
+      if (letter === 'A') {
+        if (fShift) return dispatch('Q');
+        if (gShift) return dispatch('QINV');
+      }
+      // default: no-op (or future menu actions)
+    }
+
+    var menu = document.getElementById('hp15cSoftMenu');
+    if (!menu) return;
+
+    menu.addEventListener('click', function(ev){
+      var b = ev.target && ev.target.closest && ev.target.closest('button[data-soft]');
+      if (!b) return;
+      var letter = b.getAttribute('data-soft');
+      softAction(letter);
+    });
+
+    // Show menu only when f or g shift is active (so it is "brought out" by f/g)
+    function tick(){
+      var eng = getEngine();
+      var show = !!(eng && (eng.shifted || eng.gShifted));
+      menu.style.display = show ? 'flex' : 'none';
+    }
+    setInterval(tick, 100);
+    tick();
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1963 @@
+{
+  "schema": "hp15c-verify-suite@1",
+  "title": "hp15c_comprehensive_suite_v2_all_functions",
+  "version": "2.5",
+  "createdUtc": "2026-01-01T17:25:27Z",
+  "targetAppVersion": "5.4.19+",
+  "notes": "Expanded verification suite: broad core-function coverage + macro playback equivalence tests.\nMacro recording cannot be end-to-end verified without UI hooks; this suite verifies macro JSON importability and\nplayback determinism by comparing a 'recorded macro' event stream against an equivalent direct-code stream.\nSuite 2.1.0: removed register assertions; macro tests are smoke/determinism only.\n\nAdded v2.2 UI-behavior proxy tests: PRGM/angle indicators, error display behavior, LASTX/stack behaviors, and display-stability smoke tests.\n\nv2.3 fix: RAD sin(pi/2) UI test now uses pi ENTER 2 / (NUMBER overwrote X otherwise).\n\nv2.4 add: conditional skip correctness (x=0, x\u22600) with tiny programs; nested GSB/RTN call/return; metadata smoke placeholder.\n\nv2.5 fix: program-mode toggling for program execution (exit PRGM before GTO/GSB run) and use numeric labels (0/1/2/3) to avoid Label Not Found.",
+  "tests": [
+    {
+      "name": "CLX clears X",
+      "code": [
+        {
+          "op": "clx"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "123"
+        }
+      ],
+      "expect": {
+        "x": 123
+      }
+    },
+    {
+      "name": "Entry+ENTER lifts: 12 ENTER 5 -> X=5 Y=12",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "12"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        }
+      ],
+      "expect": {
+        "x": 5,
+        "y": 12
+      }
+    },
+    {
+      "name": "Swap x\u2194y",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "x\u2194y"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "y": 2
+      }
+    },
+    {
+      "name": "Roll down/up roundtrip",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "R\u2193"
+        },
+        {
+          "op": "R\u2191"
+        }
+      ],
+      "expect": {
+        "x": 4
+      }
+    },
+    {
+      "name": "LSTx after + returns addend",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "7"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "+"
+        },
+        {
+          "op": "lstx"
+        }
+      ],
+      "expect": {
+        "x": 8
+      }
+    },
+    {
+      "name": "+",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "7"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "x": 15,
+        "lastX": 8
+      }
+    },
+    {
+      "name": "-",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "-"
+        }
+      ],
+      "expect": {
+        "x": 2,
+        "lastX": 3
+      }
+    },
+    {
+      "name": "*",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "12"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 60,
+        "lastX": 5
+      }
+    },
+    {
+      "name": "/",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "/"
+        }
+      ],
+      "expect": {
+        "x": 4,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "y^x",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "y^x"
+        }
+      ],
+      "expect": {
+        "x": 8,
+        "lastX": 3
+      }
+    },
+    {
+      "name": "CHS toggles sign",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "chs"
+        }
+      ],
+      "expect": {
+        "x": -3,
+        "lastX": 3
+      }
+    },
+    {
+      "name": "ABS",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "chs"
+        },
+        {
+          "op": "abs"
+        }
+      ],
+      "expect": {
+        "x": 3,
+        "lastX": -3
+      }
+    },
+    {
+      "name": "sqrt",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "sqrt"
+        }
+      ],
+      "expect": {
+        "x": 3,
+        "lastX": 9
+      }
+    },
+    {
+      "name": "x\u00b2",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "x\u00b2"
+        }
+      ],
+      "expect": {
+        "x": 25,
+        "lastX": 5
+      }
+    },
+    {
+      "name": "1/x",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "1/x"
+        }
+      ],
+      "expect": {
+        "x": 0.25,
+        "lastX": 4
+      }
+    },
+    {
+      "name": "Decimal entry 0.5",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "0.5"
+        }
+      ],
+      "expect": {
+        "x": 0.5
+      }
+    },
+    {
+      "name": "EEX entry 1e3",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1e3"
+        }
+      ],
+      "expect": {
+        "x": 1000
+      }
+    },
+    {
+      "name": "exp then ln roundtrip",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "exp"
+        },
+        {
+          "op": "ln"
+        }
+      ],
+      "expect": {
+        "x": 1
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "10^x then log roundtrip",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "10^x"
+        },
+        {
+          "op": "log"
+        }
+      ],
+      "expect": {
+        "x": 2
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "DEG sin(90)=1",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "90"
+        },
+        {
+          "op": "sin"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "DEG cos(180)=-1",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "180"
+        },
+        {
+          "op": "cos"
+        }
+      ],
+      "expect": {
+        "x": -1,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "DEG tan(45)=1",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "45"
+        },
+        {
+          "op": "tan"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "RAD sin(pi/2)=1",
+      "code": [
+        {
+          "op": "RAD"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1.5707963267948966"
+        },
+        {
+          "op": "sin"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "angleMode": "RAD"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "RAD cos(pi)=-1",
+      "code": [
+        {
+          "op": "RAD"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3.141592653589793"
+        },
+        {
+          "op": "cos"
+        }
+      ],
+      "expect": {
+        "x": -1,
+        "angleMode": "RAD"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "Inverse trig DEG asin(1)=90",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "asin"
+        }
+      ],
+      "expect": {
+        "x": 90,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "Inverse trig DEG acos(-1)=180",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "-1"
+        },
+        {
+          "op": "acos"
+        }
+      ],
+      "expect": {
+        "x": 180,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "Inverse trig DEG atan(1)=45",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "atan"
+        }
+      ],
+      "expect": {
+        "x": 45,
+        "angleMode": "DEG"
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "GRAD mode switch sanity (sin 100 grad = 1)",
+      "code": [
+        {
+          "op": "GRAD"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "100"
+        },
+        {
+          "op": "sin"
+        }
+      ],
+      "expect": {
+        "x": 1
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "pi constant exists",
+      "code": [
+        {
+          "op": "pi"
+        }
+      ],
+      "expect": {
+        "x": 3.141592653589793
+      },
+      "tolerance": 1e-12
+    },
+    {
+      "name": "STO/RCL reg0",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "42"
+        },
+        {
+          "op": "STO",
+          "arg": "0"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "RCL",
+          "arg": "0"
+        }
+      ],
+      "expect": {
+        "x": 42
+      }
+    },
+    {
+      "name": "Overwrite STO reg1",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "STO",
+          "arg": "1"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "STO",
+          "arg": "1"
+        },
+        {
+          "op": "RCL",
+          "arg": "1"
+        }
+      ],
+      "expect": {
+        "x": 2
+      }
+    },
+    {
+      "name": "Divide by zero signals error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "/"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Divide by 0"
+      }
+    },
+    {
+      "name": "sqrt negative -> Domain error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "chs"
+        },
+        {
+          "op": "sqrt"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain error"
+      }
+    },
+    {
+      "name": "log negative -> Domain error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "chs"
+        },
+        {
+          "op": "log"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain error"
+      }
+    },
+    {
+      "name": "Conditional x=0 smoke",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "x=0"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Conditional x\u22600 smoke",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "x\u22600"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Compare x\u2264y smoke",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "x\u2264y"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "PRGM toggle does not error",
+      "code": [
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "PRGM"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback A: macro_playback_arith_chain (smoke)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "12"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "*"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback B (determinism): macro_playback_arith_chain (smoke)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "12"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "*"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback A: macro_playback_trig_deg (smoke)",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "30"
+        },
+        {
+          "op": "sin"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback B (determinism): macro_playback_trig_deg (smoke)",
+      "code": [
+        {
+          "op": "DEG"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "30"
+        },
+        {
+          "op": "sin"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback A: macro_playback_store_recall (smoke)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "STO",
+          "arg": "2"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "RCL",
+          "arg": "2"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Macro playback B (determinism): macro_playback_store_recall (smoke)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "STO",
+          "arg": "2"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "RCL",
+          "arg": "2"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "error": null
+      }
+    },
+    {
+      "name": "Random arith #1: 8*2=16",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 16,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "Random arith #2: 1*2=2",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 2,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "Random arith #3: 1*2=2",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 2,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "Random arith #4: 2*6=12",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "6"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 12,
+        "lastX": 6
+      }
+    },
+    {
+      "name": "Random arith #5: 4*1=4",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 4,
+        "lastX": 1
+      }
+    },
+    {
+      "name": "Random arith #6: 1*1=1",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "lastX": 1
+      }
+    },
+    {
+      "name": "Random arith #7: 6*8=48",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "6"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 48,
+        "lastX": 8
+      }
+    },
+    {
+      "name": "Random arith #8: 8*3=24",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 24,
+        "lastX": 3
+      }
+    },
+    {
+      "name": "Random arith #9: 2*3=6",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 6,
+        "lastX": 3
+      }
+    },
+    {
+      "name": "Random arith #10: 2*1=2",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 2,
+        "lastX": 1
+      }
+    },
+    {
+      "name": "Random arith #11: 9*8=72",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 72,
+        "lastX": 8
+      }
+    },
+    {
+      "name": "Random arith #12: 4*2=8",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 8,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "Random arith #13: 9*8=72",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 72,
+        "lastX": 8
+      }
+    },
+    {
+      "name": "Random arith #14: 2*2=4",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 4,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "Random arith #15: 9*1=9",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 9,
+        "lastX": 1
+      }
+    },
+    {
+      "name": "Random arith #16: 5*9=45",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 45,
+        "lastX": 9
+      }
+    },
+    {
+      "name": "Random arith #17: 2*5=10",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 10,
+        "lastX": 5
+      }
+    },
+    {
+      "name": "Random arith #18: 8*6=48",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "6"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 48,
+        "lastX": 6
+      }
+    },
+    {
+      "name": "Random arith #19: 5*4=20",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 20,
+        "lastX": 4
+      }
+    },
+    {
+      "name": "Random arith #20: 4*8=32",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "4"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 32,
+        "lastX": 8
+      }
+    },
+    {
+      "name": "[UI] PRGM toggles programMode on",
+      "code": [
+        {
+          "op": "PRGM"
+        }
+      ],
+      "expect": {
+        "programMode": true
+      }
+    },
+    {
+      "name": "[UI] PRGM toggles programMode off (double toggle)",
+      "code": [
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "PRGM"
+        }
+      ],
+      "expect": {
+        "programMode": false
+      }
+    },
+    {
+      "name": "[UI] Angle indicator: RAD sets angleMode RAD",
+      "code": [
+        {
+          "op": "RAD"
+        }
+      ],
+      "expect": {
+        "angleMode": "RAD"
+      }
+    },
+    {
+      "name": "[UI] Angle indicator: GRD sets angleMode GRD",
+      "code": [
+        {
+          "op": "GRD"
+        }
+      ],
+      "expect": {
+        "angleMode": "GRD"
+      }
+    },
+    {
+      "name": "[UI] Angle indicator: DEG sets angleMode DEG",
+      "code": [
+        {
+          "op": "RAD"
+        },
+        {
+          "op": "DEG"
+        }
+      ],
+      "expect": {
+        "angleMode": "DEG"
+      }
+    },
+    {
+      "name": "[UI] Error display: sqrt(-1) => NaN + Domain error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "-1"
+        },
+        {
+          "op": "sqrt"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain error"
+      }
+    },
+    {
+      "name": "[UI] Error display: ln(-1) => NaN + Domain error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "-1"
+        },
+        {
+          "op": "ln"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain error"
+      }
+    },
+    {
+      "name": "[UI] Error display: log(-1) => NaN + Domain error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "-1"
+        },
+        {
+          "op": "log"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain error"
+      }
+    },
+    {
+      "name": "[UI] Error display: asin(2) => NaN + Domain Error",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "asin"
+        }
+      ],
+      "expect": {
+        "x": "NaN",
+        "error": "Domain Error"
+      }
+    },
+    {
+      "name": "[UI] Error clears on next successful op",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "-1"
+        },
+        {
+          "op": "sqrt"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "sqrt"
+        }
+      ],
+      "expect": {
+        "x": 3
+      }
+    },
+    {
+      "name": "[UI] Display sanity: very small shows exponential but value preserved (1e-12 * 1e12 = 1)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1e-12"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "1e12"
+        },
+        {
+          "op": "*"
+        }
+      ],
+      "expect": {
+        "x": 1
+      }
+    },
+    {
+      "name": "[UI] STACK: ENTER duplicates X into Y (X=7 => X=7,Y=7)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "7"
+        },
+        {
+          "op": "ENTER"
+        }
+      ],
+      "expect": {
+        "x": 7,
+        "y": 7
+      }
+    },
+    {
+      "name": "[UI] STACK: x\u2194y swaps top two registers",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "x\u2194y"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "y": 2
+      }
+    },
+    {
+      "name": "[UI] STACK: R\u2193 then R\u2191 roundtrip preserves X",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "10"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "20"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "30"
+        },
+        {
+          "op": "R\u2193"
+        },
+        {
+          "op": "R\u2191"
+        }
+      ],
+      "expect": {
+        "x": 30
+      }
+    },
+    {
+      "name": "[UI] LASTX: dyadic stores previous X (8 ENTER 2 / => 4; LASTX=2)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "8"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "/"
+        }
+      ],
+      "expect": {
+        "x": 4,
+        "lastX": 2
+      }
+    },
+    {
+      "name": "[UI] LASTX: monadic stores previous X (sqrt(9)=3; LASTX=9)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "sqrt"
+        }
+      ],
+      "expect": {
+        "x": 3,
+        "lastX": 9
+      }
+    },
+    {
+      "name": "[UI] LSTx pushes LASTX onto stack",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "9"
+        },
+        {
+          "op": "sqrt"
+        },
+        {
+          "op": "lstx"
+        }
+      ],
+      "expect": {
+        "x": 9,
+        "y": 3
+      }
+    },
+    {
+      "name": "[UI] STO/RCL indicators proxy: store 3.14 to A then recall",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "3.14"
+        },
+        {
+          "op": "STO",
+          "arg": "A"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "RCL",
+          "arg": "A"
+        }
+      ],
+      "expect": {
+        "x": 3.14
+      }
+    },
+    {
+      "name": "[UI] CHS toggles sign; ABS returns magnitude",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "chs"
+        },
+        {
+          "op": "abs"
+        }
+      ],
+      "expect": {
+        "x": 5
+      }
+    },
+    {
+      "name": "[UI] pi pushes \u03c0 (approx)",
+      "code": [
+        {
+          "op": "pi"
+        }
+      ],
+      "expect": {
+        "x": 3.141592653589793
+      }
+    },
+    {
+      "name": "[UI] 10^x then log roundtrip: x=3 => 10^x=1000; log=3",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "10^x"
+        },
+        {
+          "op": "log"
+        }
+      ],
+      "expect": {
+        "x": 3
+      }
+    },
+    {
+      "name": "[UI] exp then ln roundtrip: x=2 => ln(exp(2)) \u2248 2",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "exp"
+        },
+        {
+          "op": "ln"
+        }
+      ],
+      "expect": {
+        "x": 2
+      }
+    },
+    {
+      "name": "[UI] Trig UI: RAD mode sin(pi/2)=1",
+      "code": [
+        {
+          "op": "RAD"
+        },
+        {
+          "op": "pi"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "/"
+        },
+        {
+          "op": "sin"
+        }
+      ],
+      "expect": {
+        "x": 1,
+        "angleMode": "RAD"
+      }
+    },
+    {
+      "name": "[MISSING] Conditional skip correctness: x=0 skips next op",
+      "code": [
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "LBL",
+          "arg": "0"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "0"
+        },
+        {
+          "op": "x=0"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "111"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "222"
+        },
+        {
+          "op": "R/S"
+        },
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "GTO",
+          "arg": "0"
+        }
+      ],
+      "expect": {
+        "x": 222
+      }
+    },
+    {
+      "name": "[MISSING] Conditional skip correctness: x\u22600 skips next op",
+      "code": [
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "LBL",
+          "arg": "1"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "5"
+        },
+        {
+          "op": "x\u22600"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "111"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "333"
+        },
+        {
+          "op": "R/S"
+        },
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "GTO",
+          "arg": "1"
+        }
+      ],
+      "expect": {
+        "x": 333
+      }
+    },
+    {
+      "name": "[MISSING] GSB/RTN nested call returns correctly (A calls B)",
+      "code": [
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "LBL",
+          "arg": "2"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "GSB",
+          "arg": "3"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "10"
+        },
+        {
+          "op": "*"
+        },
+        {
+          "op": "R/S"
+        },
+        {
+          "op": "LBL",
+          "arg": "3"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "3"
+        },
+        {
+          "op": "*"
+        },
+        {
+          "op": "RTN"
+        },
+        {
+          "op": "PRGM"
+        },
+        {
+          "op": "GTO",
+          "arg": "2"
+        }
+      ],
+      "expect": {
+        "x": 60
+      }
+    },
+    {
+      "name": "[MISSING] File/report metadata present (seVersions + exportVersion)",
+      "code": [
+        {
+          "op": "NUMBER",
+          "arg": "1"
+        },
+        {
+          "op": "ENTER"
+        },
+        {
+          "op": "NUMBER",
+          "arg": "2"
+        },
+        {
+          "op": "+"
+        }
+      ],
+      "expect": {
+        "x": 3
+      }
+    }
+  ]
+}
